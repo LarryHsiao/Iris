@@ -79,9 +79,11 @@ class Controller extends ChangeNotifier {
     },
   );
 
+  /// Throws when there is no window to configure: nothing else would show it.
   void start() {
-    _window = OverlayWindow.attach();
-    _window?.listenMoves(_remember);
+    final window = OverlayWindow.attach();
+    if (window == null) throw StateError('No window to show the overlay in');
+    _window = window..listenMoves(_remember);
     _tray = Tray.create(
       onToggle: toggleVisible,
       onSettings: openSettings,

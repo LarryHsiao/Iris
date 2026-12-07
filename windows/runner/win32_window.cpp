@@ -134,10 +134,13 @@ bool Win32Window::Create(const std::wstring& title,
   UINT dpi = FlutterDesktopGetDpiForMonitor(monitor);
   double scale_factor = dpi / 96.0;
 
-  // Born non-activating, so nothing during startup can pull focus to the
-  // overlay. The settings panel lifts this when it opens.
+  // Born non-activating and topmost. Non-activating so nothing during startup
+  // can pull focus; topmost because asking later, once the window is already
+  // visible in the background, does not always take. The settings panel lifts
+  // both when it opens.
   HWND window = CreateWindowEx(
-      WS_EX_NOACTIVATE, window_class, title.c_str(), WS_OVERLAPPEDWINDOW,
+      WS_EX_NOACTIVATE | WS_EX_TOPMOST, window_class, title.c_str(),
+      WS_OVERLAPPEDWINDOW,
       Scale(origin.x, scale_factor), Scale(origin.y, scale_factor),
       Scale(size.width, scale_factor), Scale(size.height, scale_factor),
       nullptr, nullptr, GetModuleHandle(nullptr), this);
@@ -149,11 +152,6 @@ bool Win32Window::Create(const std::wstring& title,
   UpdateTheme(window);
 
   return OnCreate();
-}
-
-bool Win32Window::Show() {
-  // An overlay must not take focus from whatever the user is doing.
-  return ShowWindow(window_handle_, SW_SHOWNOACTIVATE);
 }
 
 // static
