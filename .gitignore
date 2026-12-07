@@ -22,3 +22,12 @@ Package.resolved
 # Project-local
 .claude/
 ExportOptions.plist
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.fvm/
+.idea/
+*.iml
+*.log

@@ -81,6 +81,30 @@ Iris can show a rotating sparkle tile while any Claude Code session is mid-turn.
 
 Then toggle **Show Claude-thinking tile** on. The tile vanishes when no marker is present. Iris also sweeps any marker older than three minutes, so a missed `Stop` hook will not leave a tile stuck on.
 
+## Windows (Flutter port, in progress)
+
+The features above describe the macOS app, built from the Swift sources under `Iris/`. A Windows version is being written in Flutter under `lib/` and `windows/`.
+
+**Requirements:** Windows 11, [Flutter 3.47.9](https://docs.flutter.dev/) (pinned in `.fvmrc`), Visual Studio 2022 with the C++ desktop workload, and Spotify for lyrics.
+
+```powershell
+fvm flutter run -d windows        # run
+fvm flutter analyze               # static analysis
+fvm flutter test                  # tests
+fvm flutter build windows         # release build in build\windows\x64\runner\Release
+```
+
+Settings and the bar position are kept in `%APPDATA%\Iris\state.json`. Right-click the tray icon for settings or to quit; click it to show or hide the bar. On the focus tile, right-click resets and middle-click skips the phase.
+
+How it differs from macOS:
+
+- **Meetings** come from an `.ics` calendar link (Settings → Content → Calendar), not from a system calendar. Some rarer repeat rules show only the first occurrence.
+- **Typing speed** needs a low-level keyboard hook. Windows hands the hook each key press; Iris only counts them and never records which keys. Some antivirus tools may flag it. The hook runs only while the tile is shown.
+- **On-call** is read from Windows' record of which app is using the microphone. Calls in a browser show as "Browser call".
+- **Spectrum** needs no permission, and does not scale with the volume level.
+- **Claude hooks** are PowerShell scripts, installed from Settings into the Claude config root typed there. Iris watches `%USERPROFILE%\.claude\iris-status` for their markers.
+- There is no installer yet.
+
 ## License
 
 [MIT](LICENSE) © Larry Hsiao
