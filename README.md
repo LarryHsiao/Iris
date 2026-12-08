@@ -132,7 +132,9 @@ How it differs from the Swift app:
 - **Claude hooks** are installed from Settings into the Claude config root typed there, as the same shell scripts.
 - **Spectrum** stops if the system ends the capture (it may after a display change or sleep); switch it off and on to restart it.
 - **Fullscreen** hiding follows a second or two behind.
-- There is no signed release or DMG yet.
+- There is no release yet.
+
+`scripts/publish_macos.sh` builds a signed, notarized `build/publish/flutter/Iris.dmg` and publishes nothing. On your own Mac it needs a Developer ID Application certificate in the keychain and the Vaultwarden item `apple-notarization`, read through `~/.claude/hooks/secret.sh`; on a build agent it takes the certificate and an App Store Connect API key from environment variables, listed at the top of the script. `bash scripts/publish_macos_test.sh` tests both paths without building or signing anything.
 
 ## License
 
