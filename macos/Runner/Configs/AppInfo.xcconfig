@@ -5,11 +5,11 @@
 // 'flutter create' template.
 
 // The application's name. By default this is also the title of the Flutter window.
-PRODUCT_NAME = iris
+PRODUCT_NAME = Iris
 
 // The application's bundle identifier
-// Distinct from the Swift app's com.larryhsiao.Iris: macOS ignores case.
-PRODUCT_BUNDLE_IDENTIFIER = com.larryhsiao.iris.flutter
+// The Swift app's identifier: this app takes its place when installed.
+PRODUCT_BUNDLE_IDENTIFIER = com.larryhsiao.Iris
 
 // The copyright displayed in application information
 PRODUCT_COPYRIGHT = Copyright © 2026 Larry Hsiao.

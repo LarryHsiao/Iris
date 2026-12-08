@@ -107,7 +107,7 @@ How it differs from macOS:
 
 ## macOS (Flutter port, in progress)
 
-The same Flutter sources run on macOS, with the Mac code under `lib/macos/` and `macos/`. It is a second app beside the Swift one: it has its own bundle id (`com.larryhsiao.iris.flutter`) and its own settings, so both can be installed.
+The same Flutter sources run on macOS, with the Mac code under `lib/macos/` and `macos/`. It is to replace the Swift app: it carries the same bundle id (`com.larryhsiao.Iris`), so installing it takes the Swift app's place. Its settings are its own; the Swift app's are not read.
 
 **Requirements:** macOS 12 or later (13 for the audio spectrum), [Flutter 3.47.9](https://docs.flutter.dev/) (pinned in `.fvmrc`), Xcode, and Spotify for lyrics.
 
