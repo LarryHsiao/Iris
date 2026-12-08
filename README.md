@@ -107,13 +107,33 @@ How it differs from macOS:
 
 ## macOS (Flutter port, in progress)
 
-The same Flutter sources are being brought to macOS under `lib/macos/` and `macos/`. So far the bar runs and the web-fed parts (weather, air quality, calendar link, public IP) and the focus timer need no Mac code. CPU, GPU, memory, network, battery and disks are live, and so are the Spotify track, its cover and synced lyrics (macOS asks once to let Iris control Spotify). The bar follows you to every desktop and hides when a fullscreen app is in front; launch at login registers the running app. Typing speed, the on-call chip, the focus alert sound, the Wi-Fi name (macOS asks for Location access first) and installing the Claude hooks as shell scripts work too. The audio spectrum needs macOS 13 and Screen Recording access; it starts on the launch after you allow it.
+The same Flutter sources run on macOS, with the Mac code under `lib/macos/` and `macos/`. It is a second app beside the Swift one: it has its own bundle id (`com.larryhsiao.iris.flutter`) and its own settings, so both can be installed.
+
+**Requirements:** macOS 12 or later (13 for the audio spectrum), [Flutter 3.47.9](https://docs.flutter.dev/) (pinned in `.fvmrc`), Xcode, and Spotify for lyrics.
 
 ```bash
-fvm flutter run -d macos
+fvm flutter run -d macos          # run
+fvm flutter analyze               # static analysis
+fvm flutter test                  # tests
+fvm flutter build macos           # release build in build/macos/Build/Products/Release
 ```
 
-State is kept in `~/Library/Application Support/Iris/state.json`.
+Settings and the bar position are kept in `~/Library/Application Support/Iris/state.json`. Right-click the menu-bar icon for settings or to quit; click it to show or hide the bar. On the focus tile, right-click resets and middle-click skips the phase.
+
+macOS asks for access as each feature first needs it:
+
+- **Control of Spotify** — the track, its cover and synced lyrics.
+- **Screen Recording** — the audio spectrum, which reads the system's sound output. It starts on the launch after you allow it.
+- **Location** — the Wi-Fi name.
+
+How it differs from the Swift app:
+
+- **Meetings** come from an `.ics` calendar link (Settings → Content → Calendar), not from the system Calendar. Some rarer repeat rules show only the first occurrence.
+- **Claude hooks** are installed from Settings into the Claude config root typed there, as the same shell scripts.
+- **Spectrum** stops if the system ends the capture (it may after a display change or sleep); switch it off and on to restart it.
+- **Fullscreen** hiding follows a second or two behind.
+- The launch setting is still labelled "Launch when Windows starts"; on macOS it opens Iris at login.
+- There is no signed release or DMG yet.
 
 ## License
 
