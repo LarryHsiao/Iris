@@ -1,8 +1,9 @@
 # Releasing Iris (Flutter)
 
 One version tag is to build and publish both platforms. The macOS job exists on
-TeamCity but is paused and has no secrets; the Windows job does not exist yet.
-Each platform has its own job; both add to one GitHub release and one update feed, `appcast.xml` on `main`.
+TeamCity but is paused and has never run; the Windows job does not exist yet.
+Each platform has its own job; both add to one GitHub release and one update
+feed, `appcast.xml` on `main`.
 
 ```
 git tag vX.Y.Z pushed
@@ -26,7 +27,11 @@ has run there, or on a build agent.
       inside every shipped app.
 - [x] macOS: "Iris / deploy (macOS)" is on TeamCity, as described below, paused,
       with `--dry-run` on its release step.
-- [ ] Fill its seven parameters (they are empty), then unpause it.
+- [x] Its seven parameters hold the same values as Orthanc's macOS job.
+- [x] Its `GH_TOKEN` may create releases in this repository (checked 2026-12-08).
+- [ ] Confirm the agent's git can push to `main`: neither that token nor a dry run
+      covers it.
+- [ ] Unpause it.
 - [ ] Windows: create its configuration, with `--dry-run` on its release step.
 - [ ] Push the real tag with `--dry-run` still there. Read both logs: each shows
       the feed entry it would write.
