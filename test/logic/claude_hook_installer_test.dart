@@ -136,7 +136,9 @@ void main() {
     });
 
     test('each hook runs its script through bash', () async {
-      final expected = "bash '${file('hooks/iris-claude-off.sh').path}'";
+      final path = file('hooks/iris-claude-off.sh').absolute.path
+          .replaceAll(r'\', '/');
+      final expected = "bash '$path'";
       await installer.install();
       final stop = (settings()['hooks'] as Map)['Stop'] as List;
       final command = ((stop.single as Map)['hooks'] as List).single as Map;
