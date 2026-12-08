@@ -13,12 +13,11 @@ import '../model/monitor_store.dart';
 import '../model/samples.dart';
 import '../model/settings.dart';
 import '../model/tile.dart';
+import '../platform/host.dart';
 import '../platform/native_bridge.dart';
 import '../ui/bar_actions.dart';
 import '../ui/bar_layout.dart';
 import '../ui/settings_page.dart';
-import '../windows/disks.dart';
-import '../windows/fullscreen.dart';
 import 'focus_alerts.dart';
 import 'info_feed.dart';
 import 'media_feed.dart';
@@ -30,11 +29,12 @@ import 'typing_feed.dart';
 
 /// Wires the feeds, the window and the tray to the saved preferences.
 class Controller extends ChangeNotifier {
-  Controller(this._file) : state = _file.load();
+  Controller(this._host, this._file) : state = _file.load();
 
   static const _expansion = Duration(seconds: 5);
   static const _saveSettle = Duration(milliseconds: 500);
 
+  final Host _host;
   final StateFile _file;
   final SavedState state;
   final store = MonitorStore();
@@ -42,9 +42,9 @@ class Controller extends ChangeNotifier {
   final _bridge = NativeBridge();
   final _client = http.Client();
 
-  late final _system = SystemFeed(store);
+  late final _system = SystemFeed(store, _host);
   late final _media = MediaFeed(store, _bridge, LyricsClient(_client));
-  late final _info = InfoFeed(store, _client);
+  late final _info = InfoFeed(store, _host, _client);
   late final _typing = TypingFeed(
     store,
     _bridge,
@@ -54,7 +54,7 @@ class Controller extends ChangeNotifier {
       _saveSoon();
     },
   );
-  late final _alerts = FocusAlerts(() => settings);
+  late final _alerts = FocusAlerts(_host, () => settings);
 
   OverlayWindow? _window;
   Tray? _tray;
@@ -75,16 +75,17 @@ class Controller extends ChangeNotifier {
     onOpenUrl: (url) => UrlOpener.instance.open(url.toString()),
     onActivateCall: () {
       final process = store.call.processName;
-      if (process != null) _system.calls.bringForward(process);
+      if (process != null) _host.bringForward(process);
     },
   );
 
   /// Throws when there is no window to configure: nothing else would show it.
-  void start() {
-    final window = OverlayWindow.attach();
+  Future<void> start() async {
+    final window = OverlayWindow.attach(await _host.windowHandle());
     if (window == null) throw StateError('No window to show the overlay in');
     _window = window..listenMoves(_remember);
     _tray = Tray.create(
+      host: _host,
       onToggle: toggleVisible,
       onSettings: openSettings,
       onQuit: quit,
@@ -117,7 +118,7 @@ class Controller extends ChangeNotifier {
   }
 
   void openSettings() {
-    otherDisks = otherVolumes();
+    otherDisks = _host.otherDisks();
     settingsOpen = true;
     notifyListeners();
     _window?.showPanel(SettingsPage.preferredSize);
@@ -145,6 +146,7 @@ class Controller extends ChangeNotifier {
   }
 
   Future<String> installClaudeHooks(String root) async {
+    if (!_host.supportsClaudeHooks) return 'Not yet available on macOS.';
     const folder = 'assets/claude-hooks';
     final installer = ClaudeHookInstaller(
       claudeRoot: ClaudeHookInstaller.resolveRoot(root),
@@ -168,6 +170,7 @@ class Controller extends ChangeNotifier {
     _pendingSave?.cancel();
     _file.save(state);
     _system.dispose();
+    _host.dispose();
     _info.dispose();
     await _media.dispose();
     await _typing.stop();
@@ -199,16 +202,16 @@ class Controller extends ChangeNotifier {
 
   void _followFullscreen() {
     if (settingsOpen) return;
-    final hide = settings.autoHideOnFullscreen && isForegroundFullscreen();
+    final hide =
+        settings.autoHideOnFullscreen && _host.isForegroundFullscreen();
     if (hide == _hiddenByFullscreen) return;
     _hiddenByFullscreen = hide;
     _syncVisibility();
   }
 
   /// The bar shows only when neither the user nor a fullscreen app hides it.
-  void _syncVisibility() => _hiddenByUser || _hiddenByFullscreen
-      ? _window?.hide()
-      : _window?.show();
+  void _syncVisibility() =>
+      _hiddenByUser || _hiddenByFullscreen ? _window?.hide() : _window?.show();
 
   /// [SavedState.position] is the bar's own corner, so it stays put when a
   /// strip appears above it.
@@ -238,6 +241,7 @@ class Controller extends ChangeNotifier {
   }
 
   void _setLaunchAtLogin(bool enabled) {
+    if (!_host.supportsLaunchAtLogin) return;
     final login = LaunchAtLogin.createWithId('com.larryhsiao.Iris');
     if (login == null) return;
     login.setDisplayName('Iris');

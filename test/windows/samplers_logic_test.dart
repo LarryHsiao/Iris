@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:iris/model/samples.dart';
+import 'package:iris/logic/public_ip.dart';
 import 'package:iris/windows/battery.dart';
 import 'package:iris/windows/call_monitor.dart';
 import 'package:iris/windows/cpu.dart';

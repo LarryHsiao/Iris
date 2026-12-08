@@ -6,10 +6,15 @@ import 'package:flutter/material.dart';
 import 'app/controller.dart';
 import 'app/iris_app.dart';
 import 'app/saved_state.dart';
+import 'platform/host.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  final controller = Controller(StateFile.standard());
+  final host = Host.current();
+  final controller = Controller(
+    host,
+    StateFile.inDirectory(host.stateDirectory()),
+  );
   runApp(IrisApp(controller: controller));
   // The native window exists only after the first frame. Starting resizes it,
   // which must not happen inside a frame callback: the release build then never
@@ -20,10 +25,11 @@ void main() {
 }
 
 /// The window stays hidden until the start succeeds, so a failed start exits
-/// rather than leave an unseen process holding the single-instance lock.
-void _start(Controller controller) {
+/// rather than leave an unseen process behind (on Windows, one that would hold
+/// the single-instance lock).
+Future<void> _start(Controller controller) async {
   try {
-    controller.start();
+    await controller.start();
   } catch (error, stack) {
     stderr
       ..writeln('Iris could not start: $error')

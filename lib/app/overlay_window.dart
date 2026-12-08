@@ -4,7 +4,6 @@ import 'package:nativeapi/nativeapi.dart' show WindowShape;
 import 'package:window_manager/window_manager.dart';
 import 'package:flutter/widgets.dart';
 
-import '../windows/own_window.dart';
 import 'display_area.dart';
 import 'outline.dart';
 
@@ -22,11 +21,11 @@ class OverlayWindow {
   List<Rect> _regions = const [];
   bool _panel = false;
 
-  /// Wraps this process's runner window; null when there is none. The window is
-  /// still hidden here, so it is found by handle: the library's "current" and
-  /// "all windows" lookups can answer with nothing, or with another app's.
-  static OverlayWindow? attach() {
-    final handle = ownRunnerWindow();
+  /// Wraps the runner window behind [handle]; null when there is none. The
+  /// window may still be hidden, so it is found by handle: the library's
+  /// "current" and "all windows" lookups can answer with nothing, or with
+  /// another app's.
+  static OverlayWindow? attach(int handle) {
     if (handle == 0) return null;
     final window = Window.createWithNativeWindow(Pointer.fromAddress(handle));
     if (window == null) return null;

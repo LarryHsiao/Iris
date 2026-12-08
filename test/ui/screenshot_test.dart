@@ -1,5 +1,7 @@
 /// Renders the populated bar, with real fonts, to test/ui/out/ for a person
 /// to look at. Not a golden: nothing is compared.
+// Loads the Segoe fonts that ship with Windows.
+@TestOn('windows')
 library;
 
 import 'dart:io';

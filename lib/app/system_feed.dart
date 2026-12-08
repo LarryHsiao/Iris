@@ -6,23 +6,16 @@ import '../model/monitor_store.dart';
 import '../model/samples.dart';
 import '../model/settings.dart';
 import '../model/tile.dart';
-import '../windows/battery.dart';
-import '../windows/call_monitor.dart';
-import '../windows/cpu.dart';
-import '../windows/disks.dart';
-import '../windows/gpu.dart';
-import '../windows/memory.dart';
-import '../windows/network.dart';
+import '../platform/host.dart';
 
 /// The vitals sampled together on the user's interval.
 class SystemFeed {
-  SystemFeed(this.store);
+  SystemFeed(this.store, this.host) {
+    host.prime();
+  }
 
   final MonitorStore store;
-  final CallMonitor calls = CallMonitor();
-  final _cpu = CpuMonitor();
-  final _network = NetworkMonitor();
-  final _gpu = GpuMonitor();
+  final Host host;
   final _claude = ClaudeMonitor(ClaudeMonitor.defaultDirectory());
   Timer? _timer;
   bool _watchCalls = false;
@@ -39,17 +32,16 @@ class SystemFeed {
 
   void dispose() {
     _timer?.cancel();
-    _gpu.dispose();
   }
 
   void _sample(Settings settings) {
     store.update(() {
-      store.cpuPercent = _cpu.sample();
-      store.network = _network.sample();
-      store.memPercent = memoryPercent();
-      store.disks = sampleDisks(settings.enabledExternalDiskIds);
-      store.gpuPercent = _gpu.sample();
-      store.battery = batterySample();
+      store.cpuPercent = host.cpuPercent();
+      store.network = host.network();
+      store.memPercent = host.memoryPercent();
+      store.disks = host.disks(settings.enabledExternalDiskIds);
+      store.gpuPercent = host.gpuPercent();
+      store.battery = host.battery();
       store.claude = settings.isVisible(Tile.claude)
           ? _claude.sample(DateTime.now())
           : ClaudeState.idle;
@@ -76,5 +68,5 @@ class SystemFeed {
     }
   }
 
-  static CallState _readCall() => CallMonitor().sample();
+  static CallState _readCall() => Host.current().call();
 }

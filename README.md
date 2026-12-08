@@ -105,6 +105,16 @@ How it differs from macOS:
 - **Claude hooks** are PowerShell scripts, installed from Settings into the Claude config root typed there. Iris watches `%USERPROFILE%\.claude\iris-status` for their markers.
 - There is no installer yet.
 
+## macOS (Flutter port, in progress)
+
+The same Flutter sources are being brought to macOS under `lib/macos/` and `macos/`. So far the bar runs and the web-fed parts (weather, air quality, calendar link, public IP) and the focus timer need no Mac code. CPU, GPU, memory and network read zero, and disk and battery show nothing. Spotify, audio spectrum, typing speed, calls, Wi-Fi name, hide on fullscreen, launch at login and installing the Claude hooks are not ported.
+
+```bash
+fvm flutter run -d macos
+```
+
+State is kept in `~/Library/Application Support/Iris/state.json`.
+
 ## License
 
 [MIT](LICENSE) © Larry Hsiao

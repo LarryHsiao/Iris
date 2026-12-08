@@ -2,7 +2,6 @@ import 'dart:convert';
 import 'dart:ffi';
 
 import 'package:ffi/ffi.dart';
-import 'package:http/http.dart' as http;
 
 import 'native.dart';
 
@@ -83,10 +82,6 @@ const _ssidLengthOffset = 520;
 const _ssidBytesOffset = 524;
 const _ssidCapacity = 32;
 
-const _ipifyUrl = 'https://api.ipify.org';
-const _ipTimeout = Duration(seconds: 6);
-const _httpOk = 200;
-
 /// The SSID bytes as text; null when empty or out of range.
 String? ssidFromBytes(List<int> bytes) {
   if (bytes.isEmpty || bytes.length > _ssidCapacity) return null;
@@ -156,17 +151,5 @@ String? _ssid(Arena arena, int handle, Pointer<Uint8> guid) {
     return ssidFromBytes((data.value + _ssidBytesOffset).asTypedList(length));
   } finally {
     _wlanFreeMemory(data.value);
-  }
-}
-
-/// The egress IP as api.ipify.org sees it; null on any failure.
-Future<String?> publicIp(http.Client client) async {
-  try {
-    final response = await client.get(Uri.parse(_ipifyUrl)).timeout(_ipTimeout);
-    if (response.statusCode != _httpOk) return null;
-    final value = response.body.trim();
-    return value.isEmpty ? null : value;
-  } catch (_) {
-    return null;
   }
 }

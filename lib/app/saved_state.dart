@@ -17,12 +17,9 @@ class SavedState {
 class StateFile {
   StateFile(this.file);
 
-  /// `%APPDATA%\Iris\state.json`.
-  factory StateFile.standard() {
-    final base = Platform.environment['APPDATA'] ?? Directory.systemTemp.path;
-    final separator = Platform.pathSeparator;
-    return StateFile(File('$base${separator}Iris${separator}state.json'));
-  }
+  /// `state.json` inside [directory].
+  factory StateFile.inDirectory(String directory) =>
+      StateFile(File('$directory${Platform.pathSeparator}state.json'));
 
   final File file;
 

@@ -4,12 +4,13 @@ import 'package:nativeapi/nativeapi.dart' show NotificationManager;
 
 import '../logic/focus_timer.dart';
 import '../model/settings.dart';
-import '../windows/sound.dart';
+import '../platform/host.dart';
 
 /// The notification and sound at the end of a focus or break phase.
 class FocusAlerts {
-  FocusAlerts(this.settings);
+  FocusAlerts(this.host, this.settings);
 
+  final Host host;
   Settings Function() settings;
   bool _ready = false;
 
@@ -38,7 +39,7 @@ class FocusAlerts {
     );
     for (var i = 0; i < current.focusSoundRepeatCount; i++) {
       if (i > 0) await Future<void>.delayed(gap);
-      playAlert();
+      host.playAlert();
     }
   }
 }

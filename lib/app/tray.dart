@@ -1,8 +1,9 @@
-import 'dart:io';
-
 import 'package:nativeapi/nativeapi.dart';
 
-/// The notification-area icon: the only way to reach settings or quit.
+import '../platform/host.dart';
+
+/// The tray (Windows) or menu bar (macOS) icon: the only way to reach settings
+/// or quit.
 class Tray {
   Tray._(this._icon, this._menu);
 
@@ -12,6 +13,7 @@ class Tray {
   final Menu _menu;
 
   static Tray? create({
+    required Host host,
     required void Function() onToggle,
     required void Function() onSettings,
     required void Function() onQuit,
@@ -23,7 +25,7 @@ class Tray {
     _add(menu, 'Settings…', onSettings);
     menu.addSeparator();
     _add(menu, 'Quit Iris', onQuit);
-    icon.icon = Image.fromFile(_asset('tray.png'));
+    icon.icon = Image.fromFile(host.assetPath('tray.png'));
     icon.setTooltip('Iris');
     icon.setContextMenu(menu);
     icon.setContextMenuTrigger(ContextMenuTrigger.rightClicked);
@@ -46,16 +48,5 @@ class Tray {
       if (event is MenuItemClickedEvent) onClick();
     });
     menu.addItem(item);
-  }
-
-  static String _asset(String name) {
-    final root = File(Platform.resolvedExecutable).parent.path;
-    return [
-      root,
-      'data',
-      'flutter_assets',
-      'assets',
-      name,
-    ].join(Platform.pathSeparator);
   }
 }

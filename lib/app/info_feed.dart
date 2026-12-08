@@ -4,15 +4,16 @@ import 'package:http/http.dart' as http;
 
 import '../logic/air_quality.dart';
 import '../logic/ics_calendar.dart';
+import '../logic/public_ip.dart';
 import '../logic/weather.dart';
 import '../model/monitor_store.dart';
 import '../model/settings.dart';
 import '../model/tile.dart';
-import '../windows/wifi.dart';
+import '../platform/host.dart';
 
 /// The slow sources: weather, air quality, calendar and network identity.
 class InfoFeed {
-  InfoFeed(this.store, http.Client client)
+  InfoFeed(this.store, this.host, http.Client client)
     : _client = client,
       _weather = WeatherClient(client),
       _air = AirQualityClient(client),
@@ -25,6 +26,7 @@ class InfoFeed {
   static const _pickInterval = Duration(minutes: 1);
 
   final MonitorStore store;
+  final Host host;
   final http.Client _client;
   final WeatherClient _weather;
   final AirQualityClient _air;
@@ -112,7 +114,7 @@ class InfoFeed {
   }
 
   Future<void> _loadWifi() async {
-    final ssid = currentSsid();
+    final ssid = host.wifiSsid();
     final ip = await publicIp(_client);
     store.update(() {
       store.wifiSsid = ssid;

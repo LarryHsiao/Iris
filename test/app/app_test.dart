@@ -87,6 +87,11 @@ void main() {
     StateFile file() =>
         StateFile(File('${folder.path}${Platform.pathSeparator}state.json'));
 
+    test('the standard file is state.json inside the given folder', () {
+      final expected = '${folder.path}${Platform.pathSeparator}state.json';
+      expect(StateFile.inDirectory(folder.path).file.path, expected);
+    });
+
     test('an absent file yields defaults', () {
       const expected = 384.0;
       expect(file().load().settings.overlayWidth, expected);
