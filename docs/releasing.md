@@ -1,7 +1,7 @@
 # Releasing Iris (Flutter)
 
 One version tag is to build and publish both platforms. The macOS job exists on
-TeamCity but is paused and has never run; the Windows job does not exist yet.
+TeamCity and still only does a dry run; the Windows job does not exist yet.
 Each platform has its own job; both add to one GitHub release and one update
 feed, `appcast.xml` on `main`.
 
@@ -15,27 +15,36 @@ git tag vX.Y.Z pushed
         appcast.xml on main  →  Sparkle (macOS) / WinSparkle (Windows)
 ```
 
-**State on 2026-12-08:** nothing has been released this way, and no TeamCity
-build of Iris has run. The macOS scripts have run on a developer's Mac (a signed,
+**State on 2026-12-08:** nothing has been released this way. The macOS job has
+run once, as a dry run (below). The macOS scripts have run on a developer's Mac (a signed,
 notarized DMG; an update from one build to the next from a local feed; a dry run of the
 release). The app has been run on Windows before; none of the release scripts
-has run there, or on a build agent.
+has run there.
 
 ## Before the first release
 
+- [x] Dry run of the macOS job (build 1, tag `v1.10.0` on `34a6899`, 2026-12-08):
+      analysis and tests passed, the DMG was signed and notarized, and the
+      release step showed the 1.10.0 feed entry. Its one stop for a real release:
+      `main` has no `appcast.xml`. Nothing was published.
+- [x] `README.md` describes 1.10.0, marked as not released.
+- [ ] Install the DMG from that build (it is a TeamCity artifact) and try it.
 - [ ] Merge `flutter` into `main`: the feed's address is `main`, and it is fixed
       inside every shipped app.
-- [x] macOS: "Iris / deploy (macOS)" is on TeamCity, as described below, paused,
-      with `--dry-run` on its release step.
+- [x] macOS: "Iris / deploy (macOS)" is on TeamCity, as described below, with
+      `--dry-run` on its release step.
 - [x] Its seven parameters hold the same values as Orthanc's macOS job.
 - [x] Its `GH_TOKEN` may create releases in this repository (checked 2026-12-08).
 - [x] The agent machine's git can push to `main` (checked 2026-12-08 with
       `git push --dry-run` from a shell there, not from inside a build; neither
       that token nor the release's dry run covers it).
-- [ ] Unpause it.
+- [x] Unpaused. Any `v*` tag now builds; nothing publishes while `--dry-run` stays.
 - [ ] Windows: create its configuration, with `--dry-run` on its release step.
-- [ ] Push the real tag with `--dry-run` still there. Read both logs: each shows
-      the feed entry it would write.
+- [ ] Decide what `v1.10.0` releases. The tag is already on GitHub at `34a6899`,
+      from the dry run. Either release that commit (merge so that `main` contains
+      it, and run that build again), or delete the tag and push it on the newer
+      commit, which builds again, still as a dry run.
+- [ ] Windows: push the tag with `--dry-run` on its release step and read the log.
 - [ ] Remove `--dry-run` and run the same builds again. That run is the release.
 
 There is no safe trial tag: the scripts act only on `v<version in pubspec.yaml>`,
@@ -49,9 +58,8 @@ People on the Swift app (1.9.0 and earlier) have no updater: they download
 
 1. Set `version:` in `pubspec.yaml` to `X.Y.Z+n`. `n` must be higher than every
    earlier release (the last Swift build was 15).
-2. Move the `CHANGELOG.md` entries under `## [X.Y.Z]`, with the date. For
-   1.10.0 also bring `README.md` up to date: its requirements and install notes
-   still describe the Swift app, and it says there is no release.
+2. Move the `CHANGELOG.md` entries under `## [X.Y.Z]`, with the date. When
+   1.10.0 goes out, remove the "not released yet" wording from `README.md`.
 3. Commit, and get it onto `main`.
 4. Tag that commit `vX.Y.Z` and push the tag. Do not use `/publish-macos`: it
    builds the Swift app, and its tag would start these jobs.
