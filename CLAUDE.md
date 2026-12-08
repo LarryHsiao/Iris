@@ -11,15 +11,15 @@ ones.
 
 ## Publishing
 
-**Always publish through the `/publish-macos` skill.** Do not bump the
-version, build the archive, create the DMG, or run `gh release create`
-by hand. Manual publishing has produced DMGs whose app won't launch on
-other machines (signing / export quirks that the skill handles
-correctly). The skill owns the whole pipeline: version bump → archive
-→ export → DMG → GitHub release → tag.
+**The Flutter app is to be released by pushing a `vX.Y.Z` tag.** The macOS and
+Windows jobs that tag should start do not exist yet; check `docs/releasing.md`
+for the state and follow it. Do not run `gh release
+create`, upload artifacts or edit `appcast.xml` by hand: the release scripts
+check what they publish, and every installed app trusts the result.
 
-If the version bump step doesn't apply (`agvtool` isn't wired up for
-this project — it bumps `MARKETING_VERSION` / `CURRENT_PROJECT_VERSION`
-in `Iris.xcodeproj/project.pbxproj` manually), update the version,
-commit, and push first, then invoke `/publish-macos Iris --no-bump
---github` to do the build + release through the skill.
+Push a tag, or run a release script without `--dry-run`, only when the user asks
+for a release.
+
+**Do not use `/publish-macos` for new releases.** It builds the Swift app under
+`Iris/`, which the Flutter app replaces, and the `v` tag it makes would start the
+Flutter jobs.

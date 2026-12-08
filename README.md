@@ -4,7 +4,7 @@
 
 A lightweight, always-on-top HUD for macOS — live system vitals and synced song lyrics in a single draggable overlay, so you never have to tab away.
 
-> Status: **work in progress.**
+> Status: **work in progress.** A Flutter version, for macOS and Windows, is to replace the Swift app that most of this page describes; it has not been released yet. See [Windows](#windows-flutter-port-in-progress), [macOS](#macos-flutter-port-in-progress) and [Releasing](docs/releasing.md).
 
 ![Iris overlay with an audio spectrum strip, on-call chip, lyrics, ring gauges, disk dot discs, and weather tile](docs/screenshot.png)
 
@@ -105,7 +105,7 @@ How it differs from macOS:
 - **Claude hooks** are PowerShell scripts, installed from Settings into the Claude config root typed there. Iris watches `%USERPROFILE%\.claude\iris-status` for their markers.
 - There is no release yet. A released build looks for updates at launch, and daily if the user agrees when WinSparkle asks; **Check for Updates…** asks on demand. None of this has been tried on Windows: in particular, whether Iris quits by itself for the installer (if it does not, setup asks for it to be closed).
 
-**Releasing:** `scripts\build_windows.ps1` builds a signed installer (it needs Inno Setup 6, `signtool`, and the certificate in `WINDOWS_CODESIGN_PFX_BASE64` and `CERT_PASSWORD`); `python3 scripts/release_windows.py v<version>` uploads it to that GitHub release and enters it in `appcast.xml`, under the same rules as the macOS release below plus a check of the installer's code signature, and needs `openssl` on the PATH and the private half of the update key, from `WINDOWS_UPDATE_KEY_BASE64` or else the vault item `winsparkle-dsa-key` (the public half is `dsa_pub.pem`, built into the app through `windows/runner/Runner.rc`). Neither has been run on Windows. Tests, on macOS or Linux: `python3 scripts/release_windows_test.py` and, with PowerShell, `python3 scripts/build_windows_test.py`.
+Building the signed installer and publishing it are described in [Releasing](docs/releasing.md).
 
 ## macOS (Flutter port, in progress)
 
@@ -136,11 +136,9 @@ How it differs from the Swift app:
 - **Fullscreen** hiding follows a second or two behind.
 - There is no release yet.
 
-`scripts/publish_macos.sh` builds a signed, notarized `build/publish/flutter/Iris.dmg` and publishes nothing. On your own Mac it needs a Developer ID Application certificate in the keychain and the Vaultwarden item `apple-notarization`, read through `~/.claude/hooks/secret.sh`; on a build agent it takes the certificate and an App Store Connect API key from environment variables, listed at the top of the script. `bash scripts/publish_macos_test.sh` tests both paths without building or signing anything.
+A released build looks for a newer one at launch and once a day, and asks before installing; **Check for Updates…** in the menu-bar menu asks on demand. Debug builds do not check. Building for macOS needs CocoaPods, because the updater plugin does not support Swift Package Manager.
 
-**Releasing:** after the build, `scripts/release_macos.sh v<version>` uploads the DMG to that GitHub release, signs it for Sparkle and enters it in `appcast.xml` on `main`; `--dry-run` shows the change and publishes nothing. It does nothing unless given a `vX.Y.Z` tag, so a build agent can run it on every build. It stops unless that tag is what is checked out and pushed, the DMG was built from it, is notarized and carries that version, and the feed holds nothing newer; it never replaces a DMG already on the release, so running it again finishes a release that stopped half way (the file already there is checked for ticket, version and key, not for the commit it came from). `main` must already hold `appcast.xml`. Tests: `bash scripts/release_macos_test.sh`.
-
-**Updates:** a released Mac build looks for a newer one at launch and once a day, through [Sparkle](https://sparkle-project.org/) and `appcast.xml` on the `main` branch, and asks before installing; **Check for Updates…** in the menu-bar menu asks on demand. Debug builds do not check. `scripts/update_appcast.py` writes the feed (`python3 scripts/update_appcast_test.py` tests it). Building for macOS needs CocoaPods, because the updater plugin does not support Swift Package Manager.
+Building the signed DMG and publishing it are described in [Releasing](docs/releasing.md).
 
 ## License
 

@@ -4,6 +4,21 @@ All notable changes to Iris are documented here.
 
 ## [Unreleased]
 
+## [1.10.0] — not yet released
+
+### Changed
+- Iris is now built with Flutter and replaces the Swift app on macOS. It
+  runs on macOS 12 and later (the audio spectrum needs macOS 13).
+  Settings from earlier versions are not carried over.
+- Meetings come from an `.ics` calendar link instead of the system
+  Calendar.
+- The audio spectrum no longer scales with the volume level.
+
+### Added
+- Windows version.
+- Iris looks for updates and asks before installing. People on 1.9.0 or
+  earlier download this version by hand once.
+
 ## [1.9.0] — 2026-11-12
 
 ### Added
