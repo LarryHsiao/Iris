@@ -31,3 +31,9 @@ ExportOptions.plist
 .idea/
 *.iml
 *.log
+
+# The private half of the Windows update key.
+dsa_priv.pem
+
+# Python tests of the release scripts.
+__pycache__/

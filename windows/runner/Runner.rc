@@ -89,13 +89,13 @@ BEGIN
     BEGIN
         BLOCK "040904e4"
         BEGIN
-            VALUE "CompanyName", "com.larryhsiao" "\0"
-            VALUE "FileDescription", "iris" "\0"
+            VALUE "CompanyName", "Larry Hsiao" "\0"
+            VALUE "FileDescription", "Iris" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
             VALUE "InternalName", "iris" "\0"
-            VALUE "LegalCopyright", "Copyright (C) 2026 com.larryhsiao. All rights reserved." "\0"
+            VALUE "LegalCopyright", "Copyright (C) 2026 Larry Hsiao. All rights reserved." "\0"
             VALUE "OriginalFilename", "iris.exe" "\0"
-            VALUE "ProductName", "iris" "\0"
+            VALUE "ProductName", "Iris" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END
@@ -119,3 +119,6 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 #endif    // not APSTUDIO_INVOKED
+
+// Updates are accepted only when signed for this DSA public key:
+DSAPub      DSAPEM      "../../dsa_pub.pem"

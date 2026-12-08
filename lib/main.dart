@@ -32,7 +32,14 @@ void main() {
 Future<void> _start(Controller controller) async {
   try {
     await controller.start();
-    unawaited(checkForUpdates(autoUpdater, wanted: updatesWanted));
+    unawaited(
+      startUpdates(
+        autoUpdater,
+        system: Platform.operatingSystem,
+        wanted: updatesWanted,
+        quit: controller.quit,
+      ),
+    );
   } catch (error, stack) {
     stderr
       ..writeln('Iris could not start: $error')

@@ -12,9 +12,75 @@ const _feedUrl = String.fromEnvironment(
       'https://raw.githubusercontent.com/LarryHsiao/Iris/main/appcast.xml',
 );
 
-/// Only a released Mac build updates itself: a development build must not be
-/// replaced under the developer, and Windows has no signing key yet.
-bool get updatesWanted => kReleaseMode && Platform.isMacOS;
+/// Only a released build for macOS or Windows updates itself: a development
+/// build must not be replaced under the developer.
+bool updatesWantedOn(String system, {required bool release}) =>
+    release && (system == 'macos' || system == 'windows');
+
+bool get updatesWanted =>
+    updatesWantedOn(Platform.operatingSystem, release: kReleaseMode);
+
+/// How often to look again while running; Iris may run for days.
+const _checkEverySeconds = 86400;
+
+/// The launch-time check. On Windows the app must also quit when WinSparkle is
+/// about to run the installer, and give it the interval for later checks before
+/// the feed starts it; on macOS Sparkle does both (see Info.plist). WinSparkle
+/// asks the user whether to check periodically.
+Future<void> startUpdates(
+  AutoUpdater updater, {
+  required String system,
+  required bool wanted,
+  required Future<void> Function() quit,
+}) async {
+  if (!wanted) return;
+  final windows = system == 'windows';
+  if (windows) {
+    updater.addListener(_QuitForUpdate(quit));
+    try {
+      await updater.setScheduledCheckInterval(_checkEverySeconds);
+    } catch (error) {
+      debugPrint('Iris could not schedule update checks: $error');
+    }
+  }
+  await checkForUpdates(updater, wanted: true);
+}
+
+class _QuitForUpdate with UpdaterListener {
+  _QuitForUpdate(this._quit);
+
+  final Future<void> Function() _quit;
+
+  @override
+  void onUpdaterBeforeQuitForUpdate(AppcastItem? appcastItem) =>
+      unawaited(_quit());
+
+  @override
+  void onUpdaterError(UpdaterError? error) {}
+  @override
+  void onUpdaterCheckingForUpdate(Appcast? appcast) {}
+  @override
+  void onUpdaterUpdateAvailable(AppcastItem? appcastItem) {}
+  @override
+  void onUpdaterUpdateNotAvailable(UpdaterError? error) {}
+  @override
+  void onUpdaterUpdateDownloaded(AppcastItem? appcastItem) {}
+}
+
+/// The updaters that already have the feed. Giving it a second time makes the
+/// Windows plugin drop its link back to the app, so the quit request is lost.
+final _fed = Expando<bool>();
+
+Future<void> _giveFeed(AutoUpdater updater) async {
+  if (_fed[updater] ?? false) return;
+  _fed[updater] = true;
+  try {
+    await updater.setFeedURL(_feedUrl);
+  } catch (_) {
+    _fed[updater] = false;
+    rethrow;
+  }
+}
 
 /// Asks Sparkle to look for a newer release. In the background nothing shows
 /// unless there is one; otherwise Sparkle answers either way. A missing feed
@@ -26,7 +92,7 @@ Future<void> checkForUpdates(
 }) async {
   if (!wanted) return;
   try {
-    await updater.setFeedURL(_feedUrl);
+    await _giveFeed(updater);
     await updater.checkForUpdates(inBackground: inBackground);
   } catch (error) {
     debugPrint('Iris could not check for updates: $error');

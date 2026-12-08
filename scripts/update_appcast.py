@@ -91,7 +91,7 @@ def main():
     channel.append(build_item(args))
     ET.indent(tree, space="    ")
     tree.write(args.appcast, encoding="UTF-8", xml_declaration=True)
-    with open(args.appcast, "a", encoding="utf-8") as feed:
+    with open(args.appcast, "a", encoding="utf-8", newline="\n") as feed:
         feed.write("\n")
     print(f"==> {args.appcast}: {args.os} {args.version}")
     return 0
