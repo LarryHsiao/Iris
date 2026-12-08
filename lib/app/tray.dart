@@ -17,12 +17,16 @@ class Tray {
     required void Function() onToggle,
     required void Function() onSettings,
     required void Function() onQuit,
+    void Function()? onCheckForUpdates,
   }) {
     final icon = TrayIcon.create();
     final menu = Menu.create();
     if (icon == null || menu == null) return null;
     _add(menu, 'Show / Hide Iris', onToggle);
     _add(menu, 'Settings…', onSettings);
+    if (onCheckForUpdates != null) {
+      _add(menu, 'Check for Updates…', onCheckForUpdates);
+    }
     menu.addSeparator();
     _add(menu, 'Quit Iris', onQuit);
     icon.icon = Image.fromFile(host.assetPath('tray.png'));

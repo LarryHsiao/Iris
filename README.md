@@ -136,6 +136,8 @@ How it differs from the Swift app:
 
 `scripts/publish_macos.sh` builds a signed, notarized `build/publish/flutter/Iris.dmg` and publishes nothing. On your own Mac it needs a Developer ID Application certificate in the keychain and the Vaultwarden item `apple-notarization`, read through `~/.claude/hooks/secret.sh`; on a build agent it takes the certificate and an App Store Connect API key from environment variables, listed at the top of the script. `bash scripts/publish_macos_test.sh` tests both paths without building or signing anything.
 
+**Updates:** a released Mac build looks for a newer one at launch and once a day, through [Sparkle](https://sparkle-project.org/) and `appcast.xml` on the `main` branch, and asks before installing; **Check for Updates…** in the menu-bar menu asks on demand. Debug builds and Windows do not check. `scripts/update_appcast.py` writes the feed (`python3 scripts/update_appcast_test.py` tests it). Building for macOS needs CocoaPods, because the updater plugin does not support Swift Package Manager.
+
 ## License
 
 [MIT](LICENSE) © Larry Hsiao

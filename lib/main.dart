@@ -1,11 +1,13 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:auto_updater/auto_updater.dart';
 import 'package:flutter/material.dart';
 
 import 'app/controller.dart';
 import 'app/iris_app.dart';
 import 'app/saved_state.dart';
+import 'app/updates.dart';
 import 'platform/host.dart';
 
 void main() {
@@ -30,6 +32,7 @@ void main() {
 Future<void> _start(Controller controller) async {
   try {
     await controller.start();
+    unawaited(checkForUpdates(autoUpdater, wanted: updatesWanted));
   } catch (error, stack) {
     stderr
       ..writeln('Iris could not start: $error')

@@ -3,8 +3,9 @@
 # Build a signed, notarized macOS DMG of the Flutter app. Publishes nothing.
 # Adapted from Orthanc's script of the same name.
 #
-# Needs fvm (for the Flutter version pinned in .fvmrc) and, optionally,
-# create-dmg (hdiutil is used without it). Credentials come one of two ways.
+# Needs fvm (for the Flutter version pinned in .fvmrc), CocoaPods (for the
+# updater plugin, which fetches Sparkle) and, optionally, create-dmg (hdiutil
+# is used without it). Credentials come one of two ways.
 #
 # On your own Mac:
 #   - a "Developer ID Application" identity in the login keychain
@@ -217,6 +218,7 @@ main() {
   [ $# -eq 0 ] || fail "unknown argument '$1'"
   cd "$(dirname "$0")/.."
   [ -f pubspec.yaml ] || fail "no pubspec.yaml here; run the script from the repository"
+  command -v pod >/dev/null 2>&1 || fail "CocoaPods (pod) is not on the PATH"
   mkdir -p "$OUTPUT_DIR"
   rm -f "$DMG_PATH" "$DMG_DRAFT"
   if on_agent; then

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:auto_updater/auto_updater.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
@@ -26,6 +27,7 @@ import 'saved_state.dart';
 import 'system_feed.dart';
 import 'tray.dart';
 import 'typing_feed.dart';
+import 'updates.dart';
 
 /// Wires the feeds, the window and the tray to the saved preferences.
 class Controller extends ChangeNotifier {
@@ -89,6 +91,7 @@ class Controller extends ChangeNotifier {
       onToggle: toggleVisible,
       onSettings: openSettings,
       onQuit: quit,
+      onCheckForUpdates: updateMenuAction(autoUpdater, wanted: updatesWanted),
     );
     focus.onPhaseEnd = _alerts.announce;
     _clock = Timer.periodic(const Duration(seconds: 1), (_) => _tick());

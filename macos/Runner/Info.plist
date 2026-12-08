@@ -24,6 +24,16 @@
 	<string>Iris asks Spotify which track is playing, to show its lyrics.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>macOS shares the Wi-Fi network name only with apps allowed to know the location. Iris uses it for nothing else.</string>
+	<key>SUPublicEDKey</key>
+	<string>YxRXMMIXdMVZLVcqpgETCpEPxK6r36qWvDM0KvehMr4=</string>
+	<!-- Iris runs for days from login, so a check at launch is not enough. -->
+	<key>SUEnableAutomaticChecks</key>
+	<true/>
+	<key>SUScheduledCheckInterval</key>
+	<integer>86400</integer>
+	<!-- Always ask: the plugin never runs a silent install it is left with. -->
+	<key>SUAllowsAutomaticUpdates</key>
+	<false/>
 	<key>LSUIElement</key>
 	<true/>
 	<key>LSMinimumSystemVersion</key>
