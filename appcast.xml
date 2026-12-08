@@ -4,5 +4,10 @@
         <title>Iris</title>
         <description>Iris release feed</description>
         <language>en</language>
+        <item>
+            <title>Version 1.10.0</title>
+            <pubDate>Tue, 08 Dec 2026 23:23:46 +0000</pubDate>
+            <enclosure url="https://github.com/LarryHsiao/Iris/releases/download/v1.10.0/iris-setup-1.10.0.exe" sparkle:dsaSignature="MD0CHEjcc0T6zXhihRzME4lbBa4BXb9yajGBz8o+mhcCHQCDNxkgph76VIJrFX9IKy09MFeFjWThIVe1p/I2" sparkle:version="1.10.0+16" sparkle:os="windows" length="11928472" type="application/octet-stream" />
+        </item>
     </channel>
 </rss>
