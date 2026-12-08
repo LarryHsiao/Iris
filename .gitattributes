@@ -1,0 +1,7 @@
+# Flutter rewrites these with LF on every pub get. Checked out with CRLF
+# (core.autocrlf) they then read as modified, and a release build is stamped
+# "-dirty", which the release script refuses.
+macos/Flutter/GeneratedPluginRegistrant.swift text eol=lf
+windows/flutter/generated_plugin_registrant.cc text eol=lf
+windows/flutter/generated_plugin_registrant.h text eol=lf
+windows/flutter/generated_plugins.cmake text eol=lf

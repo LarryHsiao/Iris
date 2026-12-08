@@ -1,7 +1,7 @@
 # Releasing Iris (Flutter)
 
 One version tag is to build and publish both platforms. Both jobs exist on
-TeamCity and only do a dry run; the Windows job is paused and has never run.
+TeamCity and only do a dry run.
 Each platform has its own job; both add to one GitHub release and one update
 feed, `appcast.xml` on `main`.
 
@@ -15,11 +15,11 @@ git tag vX.Y.Z pushed
         appcast.xml on main  →  Sparkle (macOS) / WinSparkle (Windows)
 ```
 
-**State on 2026-12-08:** nothing has been released this way. The macOS job has
-run once, as a dry run (below). The macOS scripts have run on a developer's Mac (a signed,
-notarized DMG; an update from one build to the next from a local feed; a dry run of the
-release). The app has been run on Windows before; none of the release scripts
-has run there.
+**State on 2026-12-08:** nothing has been released this way. Both jobs have run
+as dry runs (below). The macOS scripts have also run on a developer's Mac (a
+signed, notarized DMG; an update from one build to the next from a local feed; a
+dry run of the release). The app has been run on Windows before; neither
+installer from the jobs has been installed.
 
 ## Before the first release
 
@@ -40,14 +40,17 @@ has run there.
       that token nor the release's dry run covers it).
 - [x] Unpaused. Any `v*` tag now builds; nothing publishes while `--dry-run` stays.
 - [x] Windows: "Iris / deploy (Windows)" is on TeamCity (created 2026-12-08),
-      paused, with `--dry-run` on its release step. Its `GH_TOKEN` was copied
-      with the macOS job and has not been exercised: a dry run does not use it.
-- [ ] Windows: start the agent and unpause the job.
-- [ ] Decide what `v1.10.0` releases. The tag is already on GitHub at `34a6899`,
-      from the dry run. Either release that commit (merge so that `main` contains
-      it, and run that build again), or delete the tag and push it on the newer
-      commit, which builds again, still as a dry run.
-- [ ] Windows: push the tag with `--dry-run` on its release step and read the log.
+      with `--dry-run` on its release step. Its `GH_TOKEN` was copied with the
+      macOS job and has not been exercised: a dry run does not use it.
+- [x] Windows: unpaused; its agent was started.
+- [x] Dry run of both jobs with `v1.10.0` moved to `2ce4749` (2026-12-08): both
+      succeeded and nothing was published. A real release would have stopped on
+      `main` having no `appcast.xml` and, on Windows, on the installer being
+      stamped `-dirty` (line endings of Flutter's generated files).
+- [ ] Windows: a dry run on a commit with `.gitattributes` shows no `-dirty` stop.
+- [ ] Install the Windows installer from that build and try it.
+- [ ] Decide what `v1.10.0` releases: the commit that carries it must be on
+      `main`. Moving the tag builds again, still as a dry run.
 - [ ] Remove `--dry-run` and run the same builds again. That run is the release.
 
 There is no safe trial tag: the scripts act only on `v<version in pubspec.yaml>`,
