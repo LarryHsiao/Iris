@@ -42,7 +42,8 @@ def parse_arguments():
     parser.add_argument("--os", required=True, choices=sorted(REQUIRED))
     for name in ("--appcast", "--version", "--pub-date", "--url", "--length"):
         parser.add_argument(name, required=True)
-    for name in ("--build", "--ed-signature", "--full-version", "--dsa-signature"):
+    for name in ("--build", "--ed-signature", "--full-version", "--dsa-signature",
+                 "--minimum-system"):
         parser.add_argument(name)
     args = parser.parse_args()
     missing = [n for n in REQUIRED[args.os] if not getattr(args, n)]
@@ -59,6 +60,8 @@ def build_item(args):
         ET.SubElement(item, sparkle("version")).text = args.build
         ET.SubElement(item, sparkle("shortVersionString")).text = args.version
     ET.SubElement(item, "pubDate").text = args.pub_date
+    if args.minimum_system:
+        ET.SubElement(item, sparkle("minimumSystemVersion")).text = args.minimum_system
     enclosure = ET.SubElement(item, "enclosure", url=args.url)
     if args.os == "macos":
         enclosure.set(sparkle("edSignature"), args.ed_signature)

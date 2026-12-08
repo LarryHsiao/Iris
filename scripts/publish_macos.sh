@@ -23,7 +23,9 @@
 # shared by the whole account.
 #
 # Output: build/publish/flutter/Iris.dmg, there only once Apple has accepted
-# it. Kept apart from the Swift app's build/publish/Iris.dmg.
+# it. Kept apart from the Swift app's build/publish/Iris.dmg. Beside it,
+# Iris.dmg.commit names the commit built ("-dirty" with uncommitted changes),
+# which release_macos.sh checks.
 set -euo pipefail
 
 readonly APPLE_TEAM_ID="2SX9WGZ5F8"
@@ -214,13 +216,24 @@ notarize() {
   mv "$DMG_DRAFT" "$DMG_PATH"
 }
 
+# Taken before the build, which may itself rewrite tracked files.
+source_commit() {
+  local commit
+  commit="$(git rev-parse HEAD 2>/dev/null)" || commit="unknown"
+  [ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ] || commit="$commit-dirty"
+  echo "$commit"
+}
+
 main() {
   [ $# -eq 0 ] || fail "unknown argument '$1'"
   cd "$(dirname "$0")/.."
   [ -f pubspec.yaml ] || fail "no pubspec.yaml here; run the script from the repository"
-  command -v pod >/dev/null 2>&1 || fail "CocoaPods (pod) is not on the PATH"
+  # First, so no failure leaves an earlier run's DMG to be taken for this one.
   mkdir -p "$OUTPUT_DIR"
-  rm -f "$DMG_PATH" "$DMG_DRAFT"
+  rm -f "$DMG_PATH" "$DMG_DRAFT" "$DMG_PATH.commit"
+  command -v pod >/dev/null 2>&1 || fail "CocoaPods (pod) is not on the PATH"
+  local source
+  source="$(source_commit)"
   if on_agent; then
     resolve_agent_credentials
   else
@@ -231,6 +244,7 @@ main() {
   sign_app
   build_dmg
   notarize
+  echo "$source" > "$DMG_PATH.commit"
   echo "==> Signed and notarized: $DMG_PATH"
 }
 

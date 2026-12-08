@@ -62,6 +62,12 @@ class UpdateAppcastTest(unittest.TestCase):
             expected,
         )
 
+    def test_the_lowest_system_is_stated_when_given(self):
+        expected = "12.0"
+        self.run_script(*MAC, "--minimum-system", expected)
+        item = ET.parse(self.feed).getroot().find("channel/item")
+        self.assertEqual(item.findtext(SPARKLE + "minimumSystemVersion"), expected)
+
     def test_a_windows_entry_carries_the_full_version(self):
         expected = ("1.10.0+16", "dsa==", "windows")
         self.assertEqual(self.run_script(*WINDOWS).returncode, 0)

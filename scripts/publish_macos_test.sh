@@ -34,6 +34,7 @@ sandbox() {
   esac; true'
   stub codesign 'true'
   stub pod 'true'
+  stub git 'case "$1" in rev-parse) echo abc123 ;; status) printf "%s" "${DIRTY:-}" ;; esac'
   stub create-dmg 'for a in "$@"; do case "$a" in *.dmg) : > "$a" ;; esac; done'
   stub hdiutil 'for a in "$@"; do case "$a" in *.dmg) : > "$a" ;; esac; done'
   stub xcrun '[ "$2" = submit ] && echo "{\"id\":\"s-1\",\"status\":\"${NOTARY_STATUS:-Accepted}\"}"; true'
@@ -96,6 +97,11 @@ sandbox; run "${ci_env[@]}" NOTARY_STATUS=Invalid
 check "rejected: fails and leaves no DMG" '[ $status -ne 0 ] && ! dmg'
 check "rejected: asks Apple for the log" 'called "notarytool log s-1"'
 check "rejected: still removes the keychain" 'called "security delete-keychain"'
+
+sandbox; run
+check "records the commit it built" '[ "$(cat "$box/repo/build/publish/flutter/Iris.dmg.commit")" = abc123 ]'
+sandbox; run DIRTY=" M lib/main.dart"
+check "marks a build with uncommitted changes" '[ "$(cat "$box/repo/build/publish/flutter/Iris.dmg.commit")" = abc123-dirty ]'
 
 sandbox; rm "$bin/pod"; run "${ci_env[@]}"
 check "no CocoaPods: fails before any keychain or build" '[ $status -ne 0 ] && ! called "fvm" && ! called "security create-keychain" && grep -q "CocoaPods" "$box/out"'
