@@ -11,25 +11,38 @@ class ClaudeHookException implements Exception {
   String toString() => message;
 }
 
+/// The shell the hook scripts are written for.
+enum HookShell {
+  powershell('ps1'),
+  bash('sh');
+
+  const HookShell(this._extension);
+
+  final String _extension;
+
+  String get onScriptName => 'iris-claude-on.$_extension';
+  String get offScriptName => 'iris-claude-off.$_extension';
+
+  /// The command Claude Code runs for the script at [path]. Naming the shell
+  /// spares the script an executable bit.
+  String command(String path) => switch (this) {
+    powershell => 'powershell -NoProfile -ExecutionPolicy Bypass -File "$path"',
+    bash => 'bash "$path"',
+  };
+}
+
 /// Wires the Iris marker scripts into a Claude Code configuration root.
 class ClaudeHookInstaller {
   /// [onScript] and [offScript] are the script *contents*, e.g. from
-  /// `rootBundle.loadString('assets/claude-hooks/$onScriptName')`.
+  /// `rootBundle.loadString('assets/claude-hooks/${shell.onScriptName}')`.
   ClaudeHookInstaller({
     required this.claudeRoot,
     required this.onScript,
     required this.offScript,
+    this.shell = HookShell.powershell,
   });
 
-  static const onScriptName = 'iris-claude-on.ps1';
-  static const offScriptName = 'iris-claude-off.ps1';
-  static const _events = {
-    'UserPromptSubmit': onScriptName,
-    'PreToolUse': onScriptName,
-    'PostToolUse': onScriptName,
-    'Stop': offScriptName,
-  };
-
+  final HookShell shell;
   final Directory claudeRoot;
   final String onScript;
   final String offScript;
@@ -44,6 +57,16 @@ class ClaudeHookInstaller {
     final tilde = raw == '~' || raw.startsWith('~/') || raw.startsWith(r'~\');
     return Directory(tilde ? '$base${raw.substring(1)}' : raw);
   }
+
+  String get onScriptName => shell.onScriptName;
+  String get offScriptName => shell.offScriptName;
+
+  Map<String, String> get _events => {
+    'UserPromptSubmit': onScriptName,
+    'PreToolUse': onScriptName,
+    'PostToolUse': onScriptName,
+    'Stop': offScriptName,
+  };
 
   File get _settings => _file('settings.json');
 
@@ -124,11 +147,7 @@ class ClaudeHookInstaller {
     final path = _file('hooks/$script').path.replaceAll(r'\', '/');
     return {
       'hooks': [
-        {
-          'type': 'command',
-          'command':
-              'powershell -NoProfile -ExecutionPolicy Bypass -File "$path"',
-        },
+        {'type': 'command', 'command': shell.command(path)},
       ],
     };
   }

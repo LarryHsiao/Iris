@@ -2,8 +2,7 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:iris/app/controller.dart';
-import 'package:iris/app/saved_state.dart';
+import 'package:iris/logic/claude_hook_installer.dart';
 import 'package:iris/macos/mac_host.dart';
 import 'package:iris/model/samples.dart';
 
@@ -45,11 +44,10 @@ void main() {
   });
 
   test('with no runner to ask, the vitals read as empty', () {
-    const expected = (percent: 0.0, disks: 0, inCall: false);
+    const expected = (percent: 0.0, disks: 0);
     expect((
       percent: host.cpuPercent() + host.memoryPercent() + host.gpuPercent(),
       disks: host.disks(const {}).length + host.otherDisks().length,
-      inCall: host.call().inCall,
     ), expected);
     expect(host.battery(), BatterySample.absent);
   });
@@ -99,9 +97,70 @@ void main() {
     expect(live.isForegroundFullscreen(), expected);
   });
 
-  test('the PowerShell Claude hooks are not offered', () {
-    const expected = false;
-    expect(host.supportsClaudeHooks, expected);
+  test('the alert and the call app are asked of the runner', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const expected = ['alert:null', 'activate:zoom.us'];
+    const channel = MethodChannel('iris/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      asked.add('${call.method}:${call.arguments}');
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    host
+      ..playAlert()
+      ..bringForward('zoom.us');
+    await pumpEventQueue();
+    expect(asked, expected);
+  });
+
+  test('an alert with no runner listening fails quietly', () async {
+    const expected = 'no error';
+    host.playAlert();
+    await pumpEventQueue();
+    expect('no error', expected);
+  });
+
+  test('the Claude hooks are installed as shell scripts', () {
+    const expected = HookShell.bash;
+    expect(host.hookShell, expected);
+  });
+
+  group('wifi name', () {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const channel = MethodChannel('iris/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    tearDown(() => messenger.setMockMethodCallHandler(channel, null));
+
+    test('is what the runner answers', () async {
+      const expected = 'Home';
+      messenger.setMockMethodCallHandler(channel, (_) async => expected);
+      expect(await host.wifiSsid(), expected);
+    });
+
+    test('is none when the runner answers no name', () async {
+      const String? expected = null;
+      messenger.setMockMethodCallHandler(channel, (_) async => null);
+      expect(await host.wifiSsid(), expected);
+    });
+
+    test('is none when the runner fails', () async {
+      const String? expected = null;
+      messenger.setMockMethodCallHandler(
+        channel,
+        (_) async => throw PlatformException(code: 'no'),
+      );
+      expect(await host.wifiSsid(), expected);
+    });
+
+    test('is none when no runner listens', () async {
+      const String? expected = null;
+      expect(await host.wifiSsid(), expected);
+    });
   });
 
   group('window handle', () {
@@ -137,12 +196,5 @@ void main() {
       const expected = 0;
       expect(await host.windowHandle(), expected);
     });
-  });
-
-  test('asking to install the hooks answers without touching files', () async {
-    const expected = 'Not yet available on macOS.';
-    final state = StateFile(File('${Directory.systemTemp.path}/absent.json'));
-    final controller = Controller(host, state);
-    expect(await controller.installClaudeHooks('~/.claude'), expected);
   });
 }

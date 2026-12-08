@@ -146,16 +146,13 @@ class Controller extends ChangeNotifier {
   }
 
   Future<String> installClaudeHooks(String root) async {
-    if (!_host.supportsClaudeHooks) return 'Not yet available on macOS.';
+    final shell = _host.hookShell;
     const folder = 'assets/claude-hooks';
     final installer = ClaudeHookInstaller(
+      shell: shell,
       claudeRoot: ClaudeHookInstaller.resolveRoot(root),
-      onScript: await rootBundle.loadString(
-        '$folder/${ClaudeHookInstaller.onScriptName}',
-      ),
-      offScript: await rootBundle.loadString(
-        '$folder/${ClaudeHookInstaller.offScriptName}',
-      ),
+      onScript: await rootBundle.loadString('$folder/${shell.onScriptName}'),
+      offScript: await rootBundle.loadString('$folder/${shell.offScriptName}'),
     );
     try {
       await installer.install();

@@ -1,15 +1,16 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
 
+import '../logic/claude_hook_installer.dart';
 import '../model/samples.dart';
 import '../platform/host.dart';
+import 'mac_calls.dart';
 import 'mac_fullscreen.dart';
 import 'mac_vitals.dart';
 
-/// [Host] on macOS. The window, the file locations, the system vitals and the
-/// fullscreen check are ported; calls, Wi-Fi and the alert sound are not yet,
-/// and read as neutral.
+/// [Host] on macOS, over the channels the runner under macos/Runner answers.
 class MacHost implements Host {
   MacHost({Map<String, String>? environment, String? executable})
     : _environment = environment ?? Platform.environment,
@@ -82,22 +83,37 @@ class MacHost implements Host {
   List<DiskVolume> otherDisks() => _vitals.peek.others;
 
   @override
-  CallState call() => CallState.idle;
+  CallState call() => sampleCall();
 
   @override
-  void bringForward(String processName) {}
+  void bringForward(String processName) => _tell('activate', processName);
 
   @override
-  String? wifiSsid() => null;
+  Future<String?> wifiSsid() async {
+    try {
+      return await _window.invokeMethod<String>('wifi');
+    } on PlatformException {
+      return null;
+    } on MissingPluginException {
+      return null;
+    }
+  }
 
   @override
   bool isForegroundFullscreen() => _fullscreen.latest;
 
   @override
-  void playAlert() {}
+  void playAlert() => _tell('alert');
+
+  /// Asks the runner to act; nothing comes back, and a failure is silent.
+  void _tell(String method, [Object? argument]) {
+    unawaited(
+      _window.invokeMethod<void>(method, argument).catchError((Object _) {}),
+    );
+  }
 
   @override
-  bool get supportsClaudeHooks => false;
+  HookShell get hookShell => HookShell.bash;
 
   @override
   void dispose() {}

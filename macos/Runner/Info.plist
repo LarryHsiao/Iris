@@ -22,6 +22,8 @@
 	<string>$(FLUTTER_BUILD_NUMBER)</string>
 	<key>NSAppleEventsUsageDescription</key>
 	<string>Iris asks Spotify which track is playing, to show its lyrics.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>macOS shares the Wi-Fi network name only with apps allowed to know the location. Iris uses it for nothing else.</string>
 	<key>LSUIElement</key>
 	<true/>
 	<key>LSMinimumSystemVersion</key>

@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../logic/claude_hook_installer.dart';
 import '../macos/mac_host.dart';
 import '../model/samples.dart';
 import '../windows/windows_host.dart';
@@ -38,11 +39,13 @@ abstract interface class Host {
   CallState call();
   void bringForward(String processName);
 
-  String? wifiSsid();
+  /// The Wi-Fi network in use; null when there is none or it may not be read.
+  Future<String?> wifiSsid();
   bool isForegroundFullscreen();
   void playAlert();
 
-  bool get supportsClaudeHooks;
+  /// The shell the Claude hook scripts run in on this system.
+  HookShell get hookShell;
 
   void dispose();
 }

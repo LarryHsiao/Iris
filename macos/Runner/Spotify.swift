@@ -1,9 +1,8 @@
 import Cocoa
 import FlutterMacOS
 
-/// Answers the track half of the "iris/native" channel
-/// (lib/platform/native_bridge.dart) by asking Spotify over AppleScript.
-/// Audio and the key counter are not ported: those calls read as unanswered.
+/// The track now playing, read by asking Spotify over AppleScript, in the
+/// shape lib/platform/native_bridge.dart decodes.
 final class Spotify {
   private static let bundleId = "com.spotify.client"
   /// ASCII unit separator: unlike "|", it cannot appear in a title.
@@ -39,16 +38,12 @@ final class Spotify {
   /// The last cover asked for; nil bytes when its download failed.
   private var artwork: (url: String, bytes: Data?)?
 
-  func listen(on messenger: FlutterBinaryMessenger) {
-    let channel = FlutterMethodChannel(name: "iris/native", binaryMessenger: messenger)
-    channel.setMethodCallHandler { [weak self] call, result in
-      guard let spotify = self else { return result(FlutterMethodNotImplemented) }
-      switch call.method {
-      case "track": spotify.answer(result) { spotify.track() }
-      case "playPause": spotify.answer(result) { spotify.playPause() }
-      default: result(FlutterMethodNotImplemented)
-      }
-    }
+  func track(_ result: @escaping FlutterResult) {
+    answer(result) { self.track() }
+  }
+
+  func playPause(_ result: @escaping FlutterResult) {
+    answer(result) { self.playPause() }
   }
 
   private func answer(_ result: @escaping FlutterResult, with work: @escaping () -> Any?) {

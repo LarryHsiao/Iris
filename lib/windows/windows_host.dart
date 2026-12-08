@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../logic/claude_hook_installer.dart';
 import '../model/samples.dart';
 import '../platform/host.dart';
 import 'battery.dart';
@@ -90,7 +91,7 @@ class WindowsHost implements Host {
   void bringForward(String processName) => _calls.bringForward(processName);
 
   @override
-  String? wifiSsid() => currentSsid();
+  Future<String?> wifiSsid() async => currentSsid();
 
   @override
   bool isForegroundFullscreen() => fullscreen.isForegroundFullscreen();
@@ -99,7 +100,7 @@ class WindowsHost implements Host {
   void playAlert() => sound.playAlert();
 
   @override
-  bool get supportsClaudeHooks => true;
+  HookShell get hookShell => HookShell.powershell;
 
   @override
   void dispose() {

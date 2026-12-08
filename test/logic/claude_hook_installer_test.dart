@@ -117,4 +117,68 @@ void main() {
         ClaudeHookInstaller.resolveRoot(raw, home: 'home').path,
     ], expected);
   });
+
+  group('with shell scripts', () {
+    setUp(() {
+      installer = ClaudeHookInstaller(
+        claudeRoot: root,
+        onScript: 'on',
+        offScript: 'off',
+        shell: HookShell.bash,
+      );
+    });
+
+    test('the scripts are saved under their shell names', () async {
+      const expected = 'on';
+      await installer.install();
+      expect(file('hooks/iris-claude-on.sh').readAsStringSync(), expected);
+      expect(file('hooks/iris-claude-off.sh').existsSync(), isTrue);
+    });
+
+    test('each hook runs its script through bash', () async {
+      final expected = 'bash "${file('hooks/iris-claude-off.sh').path}"';
+      await installer.install();
+      final stop = (settings()['hooks'] as Map)['Stop'] as List;
+      final command = ((stop.single as Map)['hooks'] as List).single as Map;
+      expect(command['command'], expected);
+    });
+
+    test('hooks the Swift app wired by hand are not wired twice', () async {
+      const expected = 1;
+      file('settings.json').writeAsStringSync(
+        jsonEncode({
+          'hooks': {
+            for (final event in [
+              'UserPromptSubmit',
+              'PreToolUse',
+              'PostToolUse',
+            ])
+              event: [
+                {
+                  'hooks': [
+                    {
+                      'type': 'command',
+                      'command': '~/.claude/hooks/iris-claude-on.sh',
+                    },
+                  ],
+                },
+              ],
+            'Stop': [
+              {
+                'hooks': [
+                  {
+                    'type': 'command',
+                    'command': '~/.claude/hooks/iris-claude-off.sh',
+                  },
+                ],
+              },
+            ],
+          },
+        }),
+      );
+      await installer.install();
+      final stop = (settings()['hooks'] as Map)['Stop'] as List;
+      expect(stop.length, expected);
+    });
+  });
 }

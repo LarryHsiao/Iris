@@ -3,7 +3,8 @@ import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   private let vitals = Vitals()
-  private let spotify = Spotify()
+  private let native = NativeChannel()
+  private let wifi = Wifi()
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -17,7 +18,7 @@ class MainFlutterWindow: NSWindow {
     followEverySpace()
     answerWindowCalls(flutterViewController)
     vitals.listen(on: flutterViewController.engine.binaryMessenger)
-    spotify.listen(on: flutterViewController.engine.binaryMessenger)
+    native.listen(on: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }
@@ -42,14 +43,29 @@ class MainFlutterWindow: NSWindow {
     ignoresMouseEvents = false
   }
 
+  /// The chime the Swift app rings by default.
+  private static func playAlert() {
+    NSSound(contentsOfFile: "/System/Library/Sounds/Funk.aiff", byReference: true)?.play()
+  }
+
+  /// Brings forward the running app with this name or executable name.
+  private static func activate(_ name: String?) {
+    guard let target = name?.lowercased() else { return }
+    NSWorkspace.shared.runningApplications.first {
+      $0.localizedName?.lowercased() == target
+        || $0.executableURL?.lastPathComponent.lowercased() == target
+    }?.activate()
+  }
+
   /// The bar shows on every desktop, and over other apps' fullscreen spaces
   /// (where Dart hides it again when the user asks for that).
   private func followEverySpace() {
     collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
   }
 
-  /// Dart drives this window through its address (lib/macos/mac_host.dart) and
-  /// asks about fullscreen apps (lib/macos/mac_fullscreen.dart).
+  /// Dart drives this window through its address, rings the alert and brings
+  /// a call's app forward (lib/macos/mac_host.dart), and asks about fullscreen
+  /// apps (lib/macos/mac_fullscreen.dart).
   private func answerWindowCalls(_ controller: FlutterViewController) {
     let channel = FlutterMethodChannel(
       name: "iris/window",
@@ -61,6 +77,13 @@ class MainFlutterWindow: NSWindow {
         window.handOver()
         result(Int(bitPattern: Unmanaged.passUnretained(window).toOpaque()))
       case "fullscreen": result(Fullscreen.frontmostAppCoversScreen())
+      case "wifi": result(window.wifi.name())
+      case "alert":
+        Self.playAlert()
+        result(nil)
+      case "activate":
+        Self.activate(call.arguments as? String)
+        result(nil)
       default: result(FlutterMethodNotImplemented)
       }
     }

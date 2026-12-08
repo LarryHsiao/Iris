@@ -114,7 +114,7 @@ class InfoFeed {
   }
 
   Future<void> _loadWifi() async {
-    final ssid = host.wifiSsid();
+    final ssid = await host.wifiSsid();
     final ip = await publicIp(_client);
     store.update(() {
       store.wifiSsid = ssid;
