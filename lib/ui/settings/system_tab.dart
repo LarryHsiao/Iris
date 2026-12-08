@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../model/settings.dart';
@@ -78,9 +77,7 @@ class SystemTab extends StatelessWidget {
     title: 'System',
     children: [
       SwitchRow(
-        label: defaultTargetPlatform == TargetPlatform.macOS
-            ? 'Launch at login'
-            : 'Launch when Windows starts',
+        label: onMacOS ? 'Launch at login' : 'Launch when Windows starts',
         value: draft.launchAtLogin,
         onChanged: (v) => edit(() => draft.launchAtLogin = v),
       ),
@@ -95,9 +92,12 @@ class SystemTab extends StatelessWidget {
         onChanged: (v) => edit(() => draft.showWiFiInfo = v),
       ),
       if (draft.showWiFiInfo)
-        const Caption(
-          'Recent Windows versions may need Location access to read the Wi-Fi '
-          'name. Public IP is fetched from api.ipify.org.',
+        Caption(
+          onMacOS
+              ? 'The Wi-Fi name requires Location permission. Public IP is '
+                    'fetched from api.ipify.org.'
+              : 'Recent Windows versions may need Location access to read the '
+                    'Wi-Fi name. Public IP is fetched from api.ipify.org.',
         ),
     ],
   );

@@ -1,4 +1,8 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+
+/// Whether the settings are worded for macOS rather than Windows.
+bool get onMacOS => defaultTargetPlatform == TargetPlatform.macOS;
 
 /// A titled group of rows, like a grouped-form section.
 class SettingsSection extends StatelessWidget {

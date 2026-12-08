@@ -140,11 +140,15 @@ class ContentTab extends StatelessWidget {
     title: 'Typing',
     children: [
       _tileSwitch(Tile.typing, 'Show typing-speed tile'),
-      const Caption(
-        'Counts keystrokes to show words per minute. To do so on Windows, '
-        'Iris installs a keyboard hook, which sees every key press; Iris only '
-        'counts them, never records which keys you press, and nothing leaves '
-        'this PC. Some antivirus tools may flag a keyboard hook.',
+      Caption(
+        onMacOS
+            ? 'Counts keystrokes to show words per minute. Never records which '
+                  'keys you press, and nothing leaves this Mac.'
+            : 'Counts keystrokes to show words per minute. To do so on '
+                  'Windows, Iris installs a keyboard hook, which sees every '
+                  'key press; Iris only counts them, never records which keys '
+                  'you press, and nothing leaves this PC. Some antivirus tools '
+                  'may flag a keyboard hook.',
       ),
     ],
   );
@@ -172,8 +176,11 @@ class ContentTab extends StatelessWidget {
           ),
         ],
       ),
-      const Caption(
-        'Draws what your speakers are playing. No permission is needed.',
+      Caption(
+        onMacOS
+            ? 'Draws what your speakers are playing. Requires Screen Recording '
+                  'permission; it starts on the launch after you allow it.'
+            : 'Draws what your speakers are playing. No permission is needed.',
       ),
     ],
   );

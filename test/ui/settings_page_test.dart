@@ -48,7 +48,66 @@ Future<void> _openTab(WidgetTester tester, String name) async {
   await tester.pump(const Duration(milliseconds: 500));
 }
 
+/// Opens [tab] and expects exactly one text reading [expected] there.
+Future<void> _expectCaption(
+  WidgetTester tester,
+  String tab,
+  String expected,
+) async {
+  await _pump(tester, _Host().page(Settings()..showWiFiInfo = true));
+  await _openTab(tester, tab);
+  await tester.scrollUntilVisible(find.text(expected), 200, scrollable: _list);
+  expect(find.text(expected), findsOneWidget);
+  await tester.pumpWidget(const SizedBox.shrink());
+}
+
 void main() {
+  final onMac = TargetPlatformVariant.only(TargetPlatform.macOS);
+  final onWindows = TargetPlatformVariant.only(TargetPlatform.windows);
+
+  testWidgets('on macOS the spectrum asks for Screen Recording', (tester) {
+    const expected =
+        'Draws what your speakers are playing. Requires Screen Recording '
+        'permission; it starts on the launch after you allow it.';
+    return _expectCaption(tester, 'Content', expected);
+  }, variant: onMac);
+
+  testWidgets('on Windows the spectrum needs no permission', (tester) {
+    const expected =
+        'Draws what your speakers are playing. No permission is needed.';
+    return _expectCaption(tester, 'Content', expected);
+  }, variant: onWindows);
+
+  testWidgets('on macOS typing speaks of no keyboard hook', (tester) {
+    const expected =
+        'Counts keystrokes to show words per minute. Never records which keys '
+        'you press, and nothing leaves this Mac.';
+    return _expectCaption(tester, 'Content', expected);
+  }, variant: onMac);
+
+  testWidgets('on Windows typing names the keyboard hook', (tester) {
+    const expected =
+        'Counts keystrokes to show words per minute. To do so on Windows, '
+        'Iris installs a keyboard hook, which sees every key press; Iris only '
+        'counts them, never records which keys you press, and nothing leaves '
+        'this PC. Some antivirus tools may flag a keyboard hook.';
+    return _expectCaption(tester, 'Content', expected);
+  }, variant: onWindows);
+
+  testWidgets('on macOS the Wi-Fi name needs Location', (tester) {
+    const expected =
+        'The Wi-Fi name requires Location permission. Public IP is fetched '
+        'from api.ipify.org.';
+    return _expectCaption(tester, 'System', expected);
+  }, variant: onMac);
+
+  testWidgets('on Windows the Wi-Fi name may need Location', (tester) {
+    const expected =
+        'Recent Windows versions may need Location access to read the Wi-Fi '
+        'name. Public IP is fetched from api.ipify.org.';
+    return _expectCaption(tester, 'System', expected);
+  }, variant: onWindows);
+
   testWidgets('lays out its preview and tabs cleanly', (tester) async {
     final host = _Host();
 
