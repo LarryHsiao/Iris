@@ -11,11 +11,11 @@ ones.
 
 ## Publishing
 
-**The Flutter app is to be released by pushing a `vX.Y.Z` tag.** The jobs that
-tag should start are not ready; check `docs/releasing.md` for their state and
-follow it. Do not run `gh release create`, upload artifacts or edit
-`appcast.xml` by hand: the release scripts check what they publish, and every
-installed app trusts the result.
+**The Flutter app is released by pushing a `vX.Y.Z` tag.** The TeamCity jobs
+are live: a tag that matches `pubspec.yaml` publishes for real, with no dry run
+in between. Follow `docs/releasing.md`. Do not run `gh release create`, upload
+artifacts or edit `appcast.xml` by hand: the release scripts check what they
+publish, and every installed app trusts the result.
 
 Push a tag, or run a release script without `--dry-run`, only when the user asks
 for a release.
