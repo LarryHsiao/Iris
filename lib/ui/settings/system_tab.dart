@@ -1,10 +1,11 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../../model/settings.dart';
 import 'content_tab.dart' show DraftEdit;
 import 'settings_controls.dart';
 
-/// Sampling, window and Windows integration.
+/// Sampling, window and system integration.
 class SystemTab extends StatelessWidget {
   const SystemTab({
     super.key,
@@ -77,7 +78,9 @@ class SystemTab extends StatelessWidget {
     title: 'System',
     children: [
       SwitchRow(
-        label: 'Launch when Windows starts',
+        label: defaultTargetPlatform == TargetPlatform.macOS
+            ? 'Launch at login'
+            : 'Launch when Windows starts',
         value: draft.launchAtLogin,
         onChanged: (v) => edit(() => draft.launchAtLogin = v),
       ),

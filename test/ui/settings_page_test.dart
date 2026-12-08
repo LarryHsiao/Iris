@@ -141,20 +141,38 @@ void main() {
   });
 
   testWidgets('the system tab speaks of Windows', (tester) async {
+    const expected = 'Launch when Windows starts';
     final host = _Host();
     await _pump(tester, host.page(Settings()));
     await _openTab(tester, 'System');
 
     await tester.scrollUntilVisible(
-      find.text('Launch when Windows starts'),
+      find.text(expected),
       200,
       scrollable: _list,
     );
+    expect(find.text(expected), findsOneWidget);
     await tester.tap(find.text('Reset to Default'));
 
     expect(host.resets, 1);
     await tester.pumpWidget(const SizedBox.shrink());
-  });
+  }, variant: TargetPlatformVariant.only(TargetPlatform.windows));
+
+  testWidgets('on macOS the launch setting speaks of login', (tester) async {
+    const expected = 'Launch at login';
+    await _pump(tester, _Host().page(Settings()));
+    await _openTab(tester, 'System');
+
+    await tester.scrollUntilVisible(
+      find.text(expected),
+      200,
+      scrollable: _list,
+    );
+
+    expect(find.text(expected), findsOneWidget);
+    expect(find.text('Launch when Windows starts'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+  }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
 
   testWidgets('installs the Claude hooks and shows the answer', (tester) async {
     final host = _Host();

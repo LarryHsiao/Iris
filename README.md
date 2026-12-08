@@ -132,7 +132,6 @@ How it differs from the Swift app:
 - **Claude hooks** are installed from Settings into the Claude config root typed there, as the same shell scripts.
 - **Spectrum** stops if the system ends the capture (it may after a display change or sleep); switch it off and on to restart it.
 - **Fullscreen** hiding follows a second or two behind.
-- The launch setting is still labelled "Launch when Windows starts"; on macOS it opens Iris at login.
 - There is no signed release or DMG yet.
 
 ## License
