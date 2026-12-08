@@ -29,8 +29,9 @@ has run there, or on a build agent.
       with `--dry-run` on its release step.
 - [x] Its seven parameters hold the same values as Orthanc's macOS job.
 - [x] Its `GH_TOKEN` may create releases in this repository (checked 2026-12-08).
-- [ ] Confirm the agent's git can push to `main`: neither that token nor a dry run
-      covers it.
+- [x] The agent machine's git can push to `main` (checked 2026-12-08 with
+      `git push --dry-run` from a shell there, not from inside a build; neither
+      that token nor the release's dry run covers it).
 - [ ] Unpause it.
 - [ ] Windows: create its configuration, with `--dry-run` on its release step.
 - [ ] Push the real tag with `--dry-run` still there. Read both logs: each shows
