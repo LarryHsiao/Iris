@@ -1,8 +1,8 @@
 # Releasing Iris (Flutter)
 
-One version tag is to build and publish both platforms (the two TeamCity jobs
-below do not exist yet). Each platform has its own
-job; both add to one GitHub release and one update feed, `appcast.xml` on `main`.
+One version tag is to build and publish both platforms. The macOS job exists on
+TeamCity but is paused and has no secrets; the Windows job does not exist yet.
+Each platform has its own job; both add to one GitHub release and one update feed, `appcast.xml` on `main`.
 
 ```
 git tag vX.Y.Z pushed
@@ -14,9 +14,9 @@ git tag vX.Y.Z pushed
         appcast.xml on main  →  Sparkle (macOS) / WinSparkle (Windows)
 ```
 
-**State on 2026-12-08:** nothing has been released this way, and no TeamCity job
-exists. The macOS scripts have run on a developer's Mac (a signed, notarized
-DMG; an update from one build to the next from a local feed; a dry run of the
+**State on 2026-12-08:** nothing has been released this way, and no TeamCity
+build of Iris has run. The macOS scripts have run on a developer's Mac (a signed,
+notarized DMG; an update from one build to the next from a local feed; a dry run of the
 release). The app has been run on Windows before; none of the release scripts
 has run there, or on a build agent.
 
@@ -24,8 +24,10 @@ has run there, or on a build agent.
 
 - [ ] Merge `flutter` into `main`: the feed's address is `main`, and it is fixed
       inside every shipped app.
-- [ ] Create the two TeamCity configurations below, with `--dry-run` added to
-      each release step.
+- [x] macOS: "Iris / deploy (macOS)" is on TeamCity, as described below, paused,
+      with `--dry-run` on its release step.
+- [ ] Fill its seven parameters (they are empty), then unpause it.
+- [ ] Windows: create its configuration, with `--dry-run` on its release step.
 - [ ] Push the real tag with `--dry-run` still there. Read both logs: each shows
       the feed entry it would write.
 - [ ] Remove `--dry-run` and run the same builds again. That run is the release.
@@ -82,6 +84,9 @@ fvm flutter analyze && fvm flutter test && scripts/publish_macos.sh
 ```bash
 scripts/release_macos.sh "%teamcity.build.branch%"
 ```
+
+The release step ends in `--dry-run` for now (see *Before the first release*).
+All parameters are the password type, which TeamCity hides.
 
 | Parameter | Holds |
 |---|---|
