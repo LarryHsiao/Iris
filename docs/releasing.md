@@ -1,7 +1,7 @@
 # Releasing Iris (Flutter)
 
-One version tag is to build and publish both platforms. The macOS job exists on
-TeamCity and still only does a dry run; the Windows job does not exist yet.
+One version tag is to build and publish both platforms. Both jobs exist on
+TeamCity and only do a dry run; the Windows job is paused and has never run.
 Each platform has its own job; both add to one GitHub release and one update
 feed, `appcast.xml` on `main`.
 
@@ -39,7 +39,10 @@ has run there.
       `git push --dry-run` from a shell there, not from inside a build; neither
       that token nor the release's dry run covers it).
 - [x] Unpaused. Any `v*` tag now builds; nothing publishes while `--dry-run` stays.
-- [ ] Windows: create its configuration, with `--dry-run` on its release step.
+- [x] Windows: "Iris / deploy (Windows)" is on TeamCity (created 2026-12-08),
+      paused, with `--dry-run` on its release step. Its `GH_TOKEN` was copied
+      with the macOS job and has not been exercised: a dry run does not use it.
+- [ ] Windows: start the agent and unpause the job.
 - [ ] Decide what `v1.10.0` releases. The tag is already on GitHub at `34a6899`,
       from the dry run. Either release that commit (merge so that `main` contains
       it, and run that build again), or delete the tag and push it on the newer
@@ -134,9 +137,15 @@ python3 scripts\release_windows.py "%teamcity.build.branch%"
 
 | Parameter | Holds |
 |---|---|
-| `env.WINDOWS_CODESIGN_PFX_BASE64` | code-signing `.pfx`, base64 |
-| `env.CERT_PASSWORD` | its password |
+| `env.WINDOWS_CODESIGN_PFX_BASE64` | code-signing `.pfx`, base64 (vault item `windows-codesign`) |
+| `env.CERT_PASSWORD` | its password (same item) |
 | `env.GH_TOKEN` | a token that can write releases |
+
+All are the password type. The certificate is self-signed, so the release step
+does not ask whether Windows trusts it. It asks that the signature is intact and
+made by the certificate whose thumbprint is `CODE_SIGNER` in
+`scripts/release_windows.py`; a new certificate means a new value there. People
+installing should expect Windows to warn of an unknown publisher.
 
 The agent needs: fvm, Visual Studio's C++ desktop workload, Inno Setup 6.3 or
 later, the Windows SDK's `signtool`, Python 3.9 or later answering to `python3`
@@ -156,8 +165,6 @@ running, unlocked `bw serve` (`localhost:8087`, or `BW_SERVE_URL`) holding
   it to be closed: the updater plugin sends that request from a thread Flutter
   does not expect.
 - Paths with spaces or `&` do not trip the `.bat` tools.
-- The code-signature check accepts any valid publisher; confirm the installer
-  carries yours.
 
 ## Doing it by hand, on a Mac
 
@@ -190,3 +197,4 @@ python3 scripts/build_windows_test.py      # needs PowerShell (pwsh)
 ```
 
 They use stand-ins for Apple, GitHub and the Windows tools, and run on macOS.
+On Windows, `release_windows_test.py` skips the tests that need shell stand-ins.

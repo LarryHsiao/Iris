@@ -6,14 +6,14 @@ of a version tag, sign it for WinSparkle and enter it in appcast.xml on main.
 
 The Windows twin of release_macos.sh, with the same rules: nothing happens
 unless given a vX.Y.Z tag; the tag must be pubspec.yaml's version and what is
-checked out and pushed; the installer must be built from that commit and carry a
-valid code signature; the feed must hold nothing newer; an installer already
-published is never replaced (only the commit it came from cannot be checked
-then); the update signature must verify with the key the app carries; and
---dry-run changes nothing on GitHub.
+checked out and pushed; the installer must be built from that commit and carry an
+intact code signature by CODE_SIGNER; the feed must hold nothing newer; an
+installer already published is never replaced (only the commit it came from
+cannot be checked then); the update signature must verify with the key the app
+carries; and --dry-run changes nothing on GitHub.
 
 Needs: git set up to commit and push to main; gh, with GH_TOKEN or else a
-sign-in for the repository's owner; fvm; openssl and signtool; dsa_pub.pem in
+sign-in for the repository's owner; fvm; openssl and powershell; dsa_pub.pem in
 the repository, named as DSAPub in windows/runner/Runner.rc; and the matching
 private key, base64, in WINDOWS_UPDATE_KEY_BASE64 or else in the Vaultwarden
 item winsparkle-dsa-key, read through ~/.claude/hooks/secret.sh (needs bash).
@@ -22,7 +22,6 @@ The key is written to a temporary folder only while signing.
 
 import argparse
 import base64
-import glob
 import os
 import re
 import shutil
@@ -36,7 +35,14 @@ from pathlib import Path
 OWNER = "LarryHsiao"
 REPOSITORY = f"{OWNER}/Iris"
 RESOURCES = Path("windows/runner/Runner.rc")
-SIGNTOOL_IN_SDK = r"C:\Program Files (x86)\Windows Kits\10\bin\*\x64\signtool.exe"
+# The SHA-1 thumbprint of our code-signing certificate (vault item
+# windows-codesign). It is self-signed, so it is named here rather than trusted.
+CODE_SIGNER = "71BC3C7ECCC8405D4C79EFEDF1D22E3301270E83"
+# An intact signature reads Valid where the certificate is trusted and
+# UnknownError where it is not; a changed file reads HashMismatch.
+INTACT = ("Valid", "UnknownError")
+SIGNATURE_PROBE = ("$s = Get-AuthenticodeSignature -LiteralPath $env:IRIS_INSTALLER; "
+                   "Write-Output ('{0} {1}' -f $s.Status, $s.SignerCertificate.Thumbprint)")
 SPARKLE = "{http://www.andymatuschak.org/xml-namespaces/sparkle}"
 PUBLIC_KEY = Path("dsa_pub.pem")
 VAULT_ITEM = "winsparkle-dsa-key"
@@ -70,6 +76,16 @@ def bash_for(system, which):
         if beside.exists():
             return str(beside)
     return "bash"
+
+
+def signature_problem(answer):
+    """Why SIGNATURE_PROBE's "<status> <thumbprint>" will not do, or None."""
+    words = answer.split()
+    if len(words) != 2 or words[0] not in INTACT:
+        return f"has no intact code signature ({' '.join(words) or 'no answer'})"
+    if words[1].upper() != CODE_SIGNER:
+        return f"is signed by another certificate ({words[1]})"
+    return None
 
 
 class Release:
@@ -147,11 +163,13 @@ class Release:
         return self.local, False
 
     def require_code_signature(self, installer):
-        found = shutil.which("signtool") or max(glob.glob(SIGNTOOL_IN_SDK), default=None)
-        if not found:
-            raise Refused("signtool was not found")
-        if run(found, "verify", "/pa", str(installer), check=False).returncode != 0:
-            raise Refused(f"{installer} has no valid code signature")
+        # Handed over in the environment, so no path needs quoting.
+        os.environ["IRIS_INSTALLER"] = str(installer.resolve())
+        done = run("powershell", "-NoProfile", "-NonInteractive", "-Command",
+                   SIGNATURE_PROBE, check=False)
+        problem = signature_problem(done.stdout)
+        if problem:
+            raise Refused(f"{installer} {problem} {done.stderr.strip()}".strip())
 
     def require_key_in_app(self):
         """Without it the installed app could check no update at all."""

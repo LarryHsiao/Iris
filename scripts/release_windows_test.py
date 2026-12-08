@@ -56,10 +56,11 @@ printf 'sparkle:dsaSignature="%s" length="0"' "$signature"
 """
 
 
-SIGNTOOL = """#!/bin/sh
-echo "signtool $*" >> "$CALLS"
-[ -z "$UNSIGNED" ]
-"""
+POWERSHELL = """#!/bin/sh
+echo "powershell installer=$IRIS_INSTALLER" >> "$CALLS"
+[ -z "$UNSIGNED" ] || { echo "NotSigned "; exit 0; }
+echo "UnknownError ${SIGNER:-%s}"
+""" % release_windows.CODE_SIGNER
 
 
 def key_pair(folder):
@@ -92,7 +93,7 @@ class ReleaseWindowsTest(unittest.TestCase):
         self.fill_repository()
         self.stub("gh", GH)
         self.stub("fvm", FVM)
-        self.stub("signtool", SIGNTOOL)
+        self.stub("powershell", POWERSHELL)
 
     def git(self, where, *arguments):
         done = subprocess.run(["git", "-C", str(where), *arguments],
@@ -171,7 +172,8 @@ class ReleaseWindowsTest(unittest.TestCase):
         self.assertEqual((entry.get(SPARKLE + "version"), entry.get("length")), expected)
         signature = entry.get(SPARKLE + "dsaSignature")
         self.assertEqual("".join(signature.split()), signature)
-        self.assertTrue(self.called("signtool verify /pa"))
+        self.assertRegex(self.calls.read_text(),
+                         r"(?m)^powershell installer=.*iris-setup-1\.10\.0\.exe$")
         self.assertTrue(self.called("fvm flutter pub get"))
         self.assertTrue(self.called("gh release create v1.10.0 --verify-tag"))
         self.assertTrue(self.called(f"gh release upload v1.10.0 {INSTALLER}"))
@@ -244,6 +246,10 @@ class ReleaseWindowsTest(unittest.TestCase):
     def test_an_installer_without_a_code_signature_is_refused(self):
         self.assert_stopped_before_upload(
             self.release("v1.10.0", UNSIGNED="1"), "code signature")
+
+    def test_an_installer_signed_by_another_certificate_is_refused(self):
+        self.assert_stopped_before_upload(
+            self.release("v1.10.0", SIGNER="0" * 40), "another certificate")
 
     def test_a_signature_the_app_would_reject_is_refused(self):
         self.assert_stopped_before_upload(
@@ -320,6 +326,33 @@ class ReleaseWindowsTest(unittest.TestCase):
         self.assertEqual(self.feed(), expected)
         self.assertFalse(self.called("gh release"))
         self.assertEqual(len(self.git(self.repo, "worktree", "list").splitlines()), 1)
+
+
+class SignatureTest(unittest.TestCase):
+    """What Windows answers: "<status> <thumbprint of the signer>"."""
+
+    OURS = release_windows.CODE_SIGNER
+
+    def problem(self, answer):
+        return release_windows.signature_problem(answer)
+
+    def test_our_certificate_is_accepted_trusted_or_not(self):
+        expected = None
+        for status in ("Valid", "UnknownError"):
+            self.assertEqual(self.problem(f"{status} {self.OURS}\n"), expected)
+
+    def test_a_file_changed_after_signing_is_refused(self):
+        expected = "no intact code signature"
+        self.assertIn(expected, self.problem(f"HashMismatch {self.OURS}"))
+
+    def test_an_unsigned_file_or_no_answer_is_refused(self):
+        expected = "no intact code signature"
+        for answer in ("NotSigned ", ""):
+            self.assertIn(expected, self.problem(answer))
+
+    def test_another_certificate_is_refused_even_when_trusted(self):
+        expected = "another certificate"
+        self.assertIn(expected, self.problem("Valid " + "0" * 40))
 
 
 class BashTest(unittest.TestCase):
