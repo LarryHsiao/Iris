@@ -107,7 +107,7 @@ How it differs from macOS:
 
 ## macOS (Flutter port, in progress)
 
-The same Flutter sources are being brought to macOS under `lib/macos/` and `macos/`. So far the bar runs and the web-fed parts (weather, air quality, calendar link, public IP) and the focus timer need no Mac code. CPU, GPU, memory, network, battery and disks are live. Spotify, audio spectrum, typing speed, calls, Wi-Fi name, hide on fullscreen, launch at login and installing the Claude hooks are not ported.
+The same Flutter sources are being brought to macOS under `lib/macos/` and `macos/`. So far the bar runs and the web-fed parts (weather, air quality, calendar link, public IP) and the focus timer need no Mac code. CPU, GPU, memory, network, battery and disks are live, and so are the Spotify track, its cover and synced lyrics (macOS asks once to let Iris control Spotify). Audio spectrum, typing speed, calls, Wi-Fi name, hide on fullscreen, launch at login and installing the Claude hooks are not ported.
 
 ```bash
 fvm flutter run -d macos

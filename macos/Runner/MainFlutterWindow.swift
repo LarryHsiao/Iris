@@ -3,6 +3,7 @@ import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
   private let vitals = Vitals()
+  private let spotify = Spotify()
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -15,6 +16,7 @@ class MainFlutterWindow: NSWindow {
     concealUntilClaimed()
     answerHandle(flutterViewController)
     vitals.listen(on: flutterViewController.engine.binaryMessenger)
+    spotify.listen(on: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }
