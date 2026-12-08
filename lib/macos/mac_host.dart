@@ -4,11 +4,12 @@ import 'package:flutter/services.dart';
 
 import '../model/samples.dart';
 import '../platform/host.dart';
+import 'mac_fullscreen.dart';
 import 'mac_vitals.dart';
 
-/// [Host] on macOS. The window, the file locations and the system vitals are
-/// ported; calls, Wi-Fi, fullscreen and the alert sound are not yet, and read
-/// as neutral.
+/// [Host] on macOS. The window, the file locations, the system vitals and the
+/// fullscreen check are ported; calls, Wi-Fi and the alert sound are not yet,
+/// and read as neutral.
 class MacHost implements Host {
   MacHost({Map<String, String>? environment, String? executable})
     : _environment = environment ?? Platform.environment,
@@ -23,6 +24,7 @@ class MacHost implements Host {
   // Lazy: the call sampler builds a host on another isolate, where no channel
   // answers.
   late final _vitals = MacVitals();
+  late final _fullscreen = MacFullscreen();
 
   @override
   Future<int> windowHandle() async {
@@ -89,17 +91,13 @@ class MacHost implements Host {
   String? wifiSsid() => null;
 
   @override
-  bool isForegroundFullscreen() => false;
+  bool isForegroundFullscreen() => _fullscreen.latest;
 
   @override
   void playAlert() {}
 
   @override
   bool get supportsClaudeHooks => false;
-
-  /// Off until ported: this id would register this build as the Swift app's.
-  @override
-  bool get supportsLaunchAtLogin => false;
 
   @override
   void dispose() {}

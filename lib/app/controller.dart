@@ -241,7 +241,7 @@ class Controller extends ChangeNotifier {
   }
 
   void _setLaunchAtLogin(bool enabled) {
-    if (!_host.supportsLaunchAtLogin) return;
+    // Windows keys the entry on this id; macOS registers the running app.
     final login = LaunchAtLogin.createWithId('com.larryhsiao.Iris');
     if (login == null) return;
     login.setDisplayName('Iris');

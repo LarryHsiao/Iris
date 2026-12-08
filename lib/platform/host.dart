@@ -43,7 +43,6 @@ abstract interface class Host {
   void playAlert();
 
   bool get supportsClaudeHooks;
-  bool get supportsLaunchAtLogin;
 
   void dispose();
 }

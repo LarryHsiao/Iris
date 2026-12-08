@@ -102,9 +102,6 @@ class WindowsHost implements Host {
   bool get supportsClaudeHooks => true;
 
   @override
-  bool get supportsLaunchAtLogin => true;
-
-  @override
   void dispose() {
     if (_gpuUsed) _gpu.dispose();
   }

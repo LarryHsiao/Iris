@@ -14,7 +14,8 @@ class MainFlutterWindow: NSWindow {
     RegisterGeneratedPlugins(registry: flutterViewController)
     makeTransparent(flutterViewController)
     concealUntilClaimed()
-    answerHandle(flutterViewController)
+    followEverySpace()
+    answerWindowCalls(flutterViewController)
     vitals.listen(on: flutterViewController.engine.binaryMessenger)
     spotify.listen(on: flutterViewController.engine.binaryMessenger)
 
@@ -41,18 +42,27 @@ class MainFlutterWindow: NSWindow {
     ignoresMouseEvents = false
   }
 
-  /// Dart drives this window through its address (lib/macos/mac_host.dart).
-  private func answerHandle(_ controller: FlutterViewController) {
+  /// The bar shows on every desktop, and over other apps' fullscreen spaces
+  /// (where Dart hides it again when the user asks for that).
+  private func followEverySpace() {
+    collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
+  }
+
+  /// Dart drives this window through its address (lib/macos/mac_host.dart) and
+  /// asks about fullscreen apps (lib/macos/mac_fullscreen.dart).
+  private func answerWindowCalls(_ controller: FlutterViewController) {
     let channel = FlutterMethodChannel(
       name: "iris/window",
       binaryMessenger: controller.engine.binaryMessenger)
     channel.setMethodCallHandler { [weak self] call, result in
-      guard call.method == "handle", let window = self else {
-        result(FlutterMethodNotImplemented)
-        return
+      guard let window = self else { return result(FlutterMethodNotImplemented) }
+      switch call.method {
+      case "handle":
+        window.handOver()
+        result(Int(bitPattern: Unmanaged.passUnretained(window).toOpaque()))
+      case "fullscreen": result(Fullscreen.frontmostAppCoversScreen())
+      default: result(FlutterMethodNotImplemented)
       }
-      window.handOver()
-      result(Int(bitPattern: Unmanaged.passUnretained(window).toOpaque()))
     }
   }
 }

@@ -85,14 +85,23 @@ void main() {
     ), expected);
   });
 
+  test('the host reports the fullscreen app the runner saw', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const expected = true;
+    const channel = MethodChannel('iris/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => true);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final live = MacHost(environment: const {}, executable: '/x/y/z');
+    live.isForegroundFullscreen();
+    await pumpEventQueue();
+    expect(live.isForegroundFullscreen(), expected);
+  });
+
   test('the PowerShell Claude hooks are not offered', () {
     const expected = false;
     expect(host.supportsClaudeHooks, expected);
-  });
-
-  test('launch at login is not offered', () {
-    const expected = false;
-    expect(host.supportsLaunchAtLogin, expected);
   });
 
   group('window handle', () {
