@@ -30,6 +30,7 @@
 		1A15C0DE2F00000000000006 /* Fullscreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F00000000000005 /* Fullscreen.swift */; };
 		1A15C0DE2F00000000000008 /* NativeChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F00000000000007 /* NativeChannel.swift */; };
 		1A15C0DE2F0000000000000A /* Wifi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F00000000000009 /* Wifi.swift */; };
+		1A15C0DE2F0000000000000C /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F0000000000000B /* Audio.swift */; };
 		1A15C0DE2F00000000000002 /* Vitals.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F00000000000001 /* Vitals.swift */; };
 		33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 33CC11122044BFA00003C045 /* MainFlutterWindow.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
@@ -79,6 +80,7 @@
 		1A15C0DE2F00000000000005 /* Fullscreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fullscreen.swift; sourceTree = "<group>"; };
 		1A15C0DE2F00000000000007 /* NativeChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeChannel.swift; sourceTree = "<group>"; };
 		1A15C0DE2F00000000000009 /* Wifi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wifi.swift; sourceTree = "<group>"; };
+		1A15C0DE2F0000000000000B /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		1A15C0DE2F00000000000001 /* Vitals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Vitals.swift; sourceTree = "<group>"; };
 		33CC11122044BFA00003C045 /* MainFlutterWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainFlutterWindow.swift; sourceTree = "<group>"; };
 		33CEB47222A05771004F2AC0 /* Flutter-Debug.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "Flutter-Debug.xcconfig"; sourceTree = "<group>"; };
@@ -179,6 +181,7 @@
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				33CC11122044BFA00003C045 /* MainFlutterWindow.swift */,
 				1A15C0DE2F00000000000001 /* Vitals.swift */,
+				1A15C0DE2F0000000000000B /* Audio.swift */,
 				1A15C0DE2F00000000000009 /* Wifi.swift */,
 				1A15C0DE2F00000000000007 /* NativeChannel.swift */,
 				1A15C0DE2F00000000000005 /* Fullscreen.swift */,
@@ -371,6 +374,7 @@
 			files = (
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				1A15C0DE2F00000000000002 /* Vitals.swift in Sources */,
+				1A15C0DE2F0000000000000C /* Audio.swift in Sources */,
 				1A15C0DE2F0000000000000A /* Wifi.swift in Sources */,
 				1A15C0DE2F00000000000008 /* NativeChannel.swift in Sources */,
 				1A15C0DE2F00000000000006 /* Fullscreen.swift in Sources */,

@@ -107,7 +107,7 @@ How it differs from macOS:
 
 ## macOS (Flutter port, in progress)
 
-The same Flutter sources are being brought to macOS under `lib/macos/` and `macos/`. So far the bar runs and the web-fed parts (weather, air quality, calendar link, public IP) and the focus timer need no Mac code. CPU, GPU, memory, network, battery and disks are live, and so are the Spotify track, its cover and synced lyrics (macOS asks once to let Iris control Spotify). The bar follows you to every desktop and hides when a fullscreen app is in front; launch at login registers the running app. Typing speed, the on-call chip, the focus alert sound, the Wi-Fi name (macOS asks for Location access first) and installing the Claude hooks as shell scripts work too. The audio spectrum is not ported.
+The same Flutter sources are being brought to macOS under `lib/macos/` and `macos/`. So far the bar runs and the web-fed parts (weather, air quality, calendar link, public IP) and the focus timer need no Mac code. CPU, GPU, memory, network, battery and disks are live, and so are the Spotify track, its cover and synced lyrics (macOS asks once to let Iris control Spotify). The bar follows you to every desktop and hides when a fullscreen app is in front; launch at login registers the running app. Typing speed, the on-call chip, the focus alert sound, the Wi-Fi name (macOS asks for Location access first) and installing the Claude hooks as shell scripts work too. The audio spectrum needs macOS 13 and Screen Recording access; it starts on the launch after you allow it.
 
 ```bash
 fvm flutter run -d macos

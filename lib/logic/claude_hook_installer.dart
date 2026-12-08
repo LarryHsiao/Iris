@@ -27,7 +27,8 @@ enum HookShell {
   /// spares the script an executable bit.
   String command(String path) => switch (this) {
     powershell => 'powershell -NoProfile -ExecutionPolicy Bypass -File "$path"',
-    bash => 'bash "$path"',
+    // Single quotes: bash expands nothing inside them.
+    bash => "bash '${path.replaceAll("'", r"'\''")}'",
   };
 }
 

@@ -136,11 +136,16 @@ void main() {
     });
 
     test('each hook runs its script through bash', () async {
-      final expected = 'bash "${file('hooks/iris-claude-off.sh').path}"';
+      final expected = "bash '${file('hooks/iris-claude-off.sh').path}'";
       await installer.install();
       final stop = (settings()['hooks'] as Map)['Stop'] as List;
       final command = ((stop.single as Map)['hooks'] as List).single as Map;
       expect(command['command'], expected);
+    });
+
+    test('a quote in the path cannot end the quoting', () {
+      const expected = r"bash '/it'\''s/on.sh'";
+      expect(HookShell.bash.command("/it's/on.sh"), expected);
     });
 
     test('hooks the Swift app wired by hand are not wired twice', () async {

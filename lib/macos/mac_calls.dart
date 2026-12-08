@@ -53,11 +53,15 @@ CallState callFromAssertions(String output, String? Function(int pid) nameOf) {
   return CallState.idle;
 }
 
-/// The process named on the "Created for PID" line, when [index] is one.
-String? _owner(List<String> lines, int index, String? Function(int) nameOf) {
-  if (index >= lines.length) return null;
-  final pid = _createdFor.firstMatch(lines[index])?.group(1);
-  return pid == null ? null : nameOf(int.parse(pid));
+/// The process on the first "Created for PID" line from [start], looking no
+/// further than the next assertion.
+String? _owner(List<String> lines, int start, String? Function(int) nameOf) {
+  for (final line in lines.skip(start)) {
+    if (_assertion.hasMatch(line)) return null;
+    final pid = _createdFor.firstMatch(line)?.group(1);
+    if (pid != null) return nameOf(int.parse(pid));
+  }
+  return null;
 }
 
 CallState _call(String process) {

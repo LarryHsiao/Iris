@@ -117,10 +117,9 @@ void main() {
   });
 
   test('an alert with no runner listening fails quietly', () async {
-    const expected = 'no error';
-    host.playAlert();
+    // An uncaught error from the unanswered call would fail this test.
+    expect(host.playAlert, returnsNormally);
     await pumpEventQueue();
-    expect('no error', expected);
   });
 
   test('the Claude hooks are installed as shell scripts', () {

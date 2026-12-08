@@ -35,7 +35,8 @@ class MediaFeed {
     _trackTimer ??= Timer.periodic(_trackInterval, (_) => pollTrack());
     if (settings.showSpectrum) {
       if (_audioTimer != null) return;
-      // Polls even if no device opens yet: the native side keeps retrying.
+      // Polls even if no device opens yet: Windows keeps retrying. macOS does
+      // not: it needs a relaunch after Screen Recording access is given.
       _audioTimer = Timer.periodic(_audioInterval, (_) => _readAudio());
       await bridge.startAudio();
     } else {

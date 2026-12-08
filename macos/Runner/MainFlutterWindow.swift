@@ -5,6 +5,7 @@ class MainFlutterWindow: NSWindow {
   private let vitals = Vitals()
   private let native = NativeChannel()
   private let wifi = Wifi()
+  private var chimes: [NSSound] = []
 
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
@@ -43,9 +44,14 @@ class MainFlutterWindow: NSWindow {
     ignoresMouseEvents = false
   }
 
-  /// The chime the Swift app rings by default.
-  private static func playAlert() {
-    NSSound(contentsOfFile: "/System/Library/Sounds/Funk.aiff", byReference: true)?.play()
+  /// The chime the Swift app rings by default. Kept in [chimes] while it
+  /// plays: a sound nothing holds may be freed before it is heard.
+  private func playAlert() {
+    chimes.removeAll { !$0.isPlaying }
+    guard let chime = NSSound(contentsOfFile: "/System/Library/Sounds/Funk.aiff", byReference: true)
+    else { return }
+    chimes.append(chime)
+    chime.play()
   }
 
   /// Brings forward the running app with this name or executable name.
@@ -54,7 +60,7 @@ class MainFlutterWindow: NSWindow {
     NSWorkspace.shared.runningApplications.first {
       $0.localizedName?.lowercased() == target
         || $0.executableURL?.lastPathComponent.lowercased() == target
-    }?.activate()
+    }?.activate(options: [])
   }
 
   /// The bar shows on every desktop, and over other apps' fullscreen spaces
@@ -79,7 +85,7 @@ class MainFlutterWindow: NSWindow {
       case "fullscreen": result(Fullscreen.frontmostAppCoversScreen())
       case "wifi": result(window.wifi.name())
       case "alert":
-        Self.playAlert()
+        window.playAlert()
         result(nil)
       case "activate":
         Self.activate(call.arguments as? String)

@@ -57,6 +57,53 @@ void main() {
     expect(callFromAssertions('$_header$_microphone', _nobody), expected);
   });
 
+  test('a call by an app in no table is named by its process', () {
+    const expected = 'Jitsi';
+    const jitsi =
+        '   pid 55(Jitsi): [0x01] 00:00:01 NoDisplaySleepAssertion '
+        'named: "Jitsi meeting"\n';
+    expect(callFromAssertions('$_header$jitsi', _nobody).appName, expected);
+  });
+
+  test('the owner is found past another detail line', () {
+    const expected = 'Zoom';
+    final output = _microphone.replaceFirst(
+      '\tCreated',
+      '\tDetails: none\n\tCreated',
+    );
+    final state = callFromAssertions('$_header$output', (_) => 'zoom.us');
+    expect(state.appName, expected);
+  });
+
+  test('an owner line under a later assertion is not borrowed', () {
+    const expected = CallState.idle;
+    const bare =
+        '   pid 380(coreaudiod): [0x02] 00:00:09 PreventUserIdleSystemSleep '
+        'named: "x input.context"\n';
+    final state = callFromAssertions(
+      '$_header$bare$_video\tCreated for PID: 777.\n',
+      (_) => 'zoom.us',
+    );
+    expect(state, expected);
+  });
+
+  test('the audio daemon holding something else is no call', () {
+    const expected = CallState.idle;
+    const output =
+        '   pid 380(coreaudiod): [0x03] 00:00:09 PreventUserIdleSystemSleep '
+        'named: "com.apple.audio.output.context"\n'
+        '\tCreated for PID: 777.\n';
+    expect(callFromAssertions('$_header$output', (_) => 'zoom.us'), expected);
+  });
+
+  test('a held microphone on the last line has no owner', () {
+    const expected = CallState.idle;
+    const last =
+        '   pid 380(coreaudiod): [0x04] 00:00:09 PreventUserIdleSystemSleep '
+        'named: "x input.context"';
+    expect(callFromAssertions('$_header$last', (_) => 'zoom.us'), expected);
+  });
+
   test('other assertions are no call', () {
     const expected = CallState.idle;
     expect(callFromAssertions('$_header$_video', _nobody), expected);
