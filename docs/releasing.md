@@ -47,8 +47,14 @@ installer from the jobs has been installed.
       succeeded and nothing was published. A real release would have stopped on
       `main` having no `appcast.xml` and, on Windows, on the installer being
       stamped `-dirty` (line endings of Flutter's generated files).
-- [ ] Windows: a dry run on a commit with `.gitattributes` shows no `-dirty` stop.
-- [ ] Install the Windows installer from that build and try it.
+- [x] Dry run of both jobs on `e0f6175` (2026-12-08; macOS build 3, Windows
+      build 2): the Windows installer is stamped with the clean commit, and the
+      one stop left for a real release is `main` having no `appcast.xml`.
+- [x] Windows: the job's git takes its GitHub password from `gh` (parameters
+      below). Checked 2026-12-09 with `git push --dry-run` from a shell on the
+      agent machine, using a developer's token; the job's `GH_TOKEN` has not
+      pushed from inside a build.
+- [ ] Install the Windows installer from Windows build 2 and try it.
 - [ ] Decide what `v1.10.0` releases: the commit that carries it must be on
       `main`. Moving the tag builds again, still as a dry run.
 - [ ] Remove `--dry-run` and run the same builds again. That run is the release.
@@ -142,9 +148,23 @@ python3 scripts\release_windows.py "%teamcity.build.branch%"
 |---|---|
 | `env.WINDOWS_CODESIGN_PFX_BASE64` | code-signing `.pfx`, base64 (vault item `windows-codesign`) |
 | `env.CERT_PASSWORD` | its password (same item) |
-| `env.GH_TOKEN` | a token that can write releases |
+| `env.GH_TOKEN` | a token that can write releases and push to `main` |
 
-All are the password type. The certificate is self-signed, so the release step
+Those three are the password type. These are plain, and let git push to `main`
+with `GH_TOKEN`, as the agent machine holds no stored GitHub password:
+
+| Parameter | Value |
+|---|---|
+| `env.GIT_CONFIG_COUNT` | `1` |
+| `env.GIT_CONFIG_KEY_0` | `credential.https://github.com.helper` |
+| `env.GIT_CONFIG_VALUE_0` | `!gh auth git-credential` |
+| `env.GCM_INTERACTIVE` | `never` |
+| `env.GIT_TERMINAL_PROMPT` | `0` |
+
+A "Cannot prompt because user interactivity has been disabled" line from git is
+expected: its credential manager declines before `gh` answers.
+
+The certificate is self-signed, so the release step
 does not ask whether Windows trusts it. It asks that the signature is intact and
 made by the certificate whose thumbprint is `CODE_SIGNER` in
 `scripts/release_windows.py`; a new certificate means a new value there. People
