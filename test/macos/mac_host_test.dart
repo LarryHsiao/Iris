@@ -7,6 +7,19 @@ import 'package:iris/app/saved_state.dart';
 import 'package:iris/macos/mac_host.dart';
 import 'package:iris/model/samples.dart';
 
+const _sampled = {
+  'cpu': 1.0,
+  'memory': 2.0,
+  'gpu': 3.0,
+  'rx': 4.0,
+  'tx': 5.0,
+  'battery': {'present': true, 'percent': 6.0},
+  'disks': [
+    {'id': 'A', 'name': 'System', 'free': 1, 'total': 2, 'system': true},
+    {'id': 'B', 'name': 'Other', 'free': 1, 'total': 2, 'system': false},
+  ],
+};
+
 void main() {
   final host = MacHost(
     environment: const {'HOME': '/Users/someone'},
@@ -31,7 +44,7 @@ void main() {
     expect(host.assetPath('tray.png'), expected);
   });
 
-  test('vitals not yet ported read as empty', () {
+  test('with no runner to ask, the vitals read as empty', () {
     const expected = (percent: 0.0, disks: 0, inCall: false);
     expect((
       percent: host.cpuPercent() + host.memoryPercent() + host.gpuPercent(),
@@ -39,6 +52,37 @@ void main() {
       inCall: host.call().inCall,
     ), expected);
     expect(host.battery(), BatterySample.absent);
+  });
+
+  test('the host hands on what the runner sampled', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const expected = (
+      cpu: 1.0,
+      memory: 2.0,
+      gpu: 3.0,
+      rx: 4.0,
+      tx: 5.0,
+      battery: 6.0,
+      shown: 1,
+      offered: 1,
+    );
+    const channel = MethodChannel('iris/vitals');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(channel, (_) async => _sampled);
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    final live = MacHost(environment: const {}, executable: '/x/y/z')..prime();
+    await pumpEventQueue();
+    expect((
+      cpu: live.cpuPercent(),
+      memory: live.memoryPercent(),
+      gpu: live.gpuPercent(),
+      rx: live.network().rxBytesPerSec,
+      tx: live.network().txBytesPerSec,
+      battery: live.battery().percent,
+      shown: live.disks(const {}).length,
+      offered: live.otherDisks().length,
+    ), expected);
   });
 
   test('the PowerShell Claude hooks are not offered', () {

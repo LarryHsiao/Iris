@@ -4,9 +4,11 @@ import 'package:flutter/services.dart';
 
 import '../model/samples.dart';
 import '../platform/host.dart';
+import 'mac_vitals.dart';
 
-/// [Host] on macOS. Only the window and the file locations are ported; every
-/// other reading is neutral until its sampler exists.
+/// [Host] on macOS. The window, the file locations and the system vitals are
+/// ported; calls, Wi-Fi, fullscreen and the alert sound are not yet, and read
+/// as neutral.
 class MacHost implements Host {
   MacHost({Map<String, String>? environment, String? executable})
     : _environment = environment ?? Platform.environment,
@@ -17,6 +19,10 @@ class MacHost implements Host {
 
   final Map<String, String> _environment;
   final String _executable;
+
+  // Lazy: the call sampler builds a host on another isolate, where no channel
+  // answers.
+  late final _vitals = MacVitals();
 
   @override
   Future<int> windowHandle() async {
@@ -46,29 +52,32 @@ class MacHost implements Host {
         'flutter_assets/assets/$name';
   }
 
+  /// Asks for the first reading, so the first sample is not all zeroes.
   @override
-  void prime() {}
+  void prime() => _vitals.ask();
+
+  /// The first vital each sample reads: it also asks for the next reading.
+  @override
+  double cpuPercent() => _vitals.latest.cpuPercent;
 
   @override
-  double cpuPercent() => 0;
+  double memoryPercent() => _vitals.peek.memoryPercent;
 
   @override
-  double memoryPercent() => 0;
+  double gpuPercent() => _vitals.peek.gpuPercent;
 
   @override
-  double gpuPercent() => 0;
+  NetworkSample network() => _vitals.peek.network;
 
   @override
-  NetworkSample network() => const NetworkSample();
+  BatterySample battery() => _vitals.peek.battery;
 
   @override
-  BatterySample battery() => BatterySample.absent;
+  List<DiskVolume> disks(Set<String> enabledExternalIds) =>
+      _vitals.peek.selected(enabledExternalIds);
 
   @override
-  List<DiskVolume> disks(Set<String> enabledExternalIds) => const [];
-
-  @override
-  List<DiskVolume> otherDisks() => const [];
+  List<DiskVolume> otherDisks() => _vitals.peek.others;
 
   @override
   CallState call() => CallState.idle;

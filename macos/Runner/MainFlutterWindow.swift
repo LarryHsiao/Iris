@@ -2,6 +2,8 @@ import Cocoa
 import FlutterMacOS
 
 class MainFlutterWindow: NSWindow {
+  private let vitals = Vitals()
+
   override func awakeFromNib() {
     let flutterViewController = FlutterViewController()
     let windowFrame = self.frame
@@ -12,6 +14,7 @@ class MainFlutterWindow: NSWindow {
     makeTransparent(flutterViewController)
     concealUntilClaimed()
     answerHandle(flutterViewController)
+    vitals.listen(on: flutterViewController.engine.binaryMessenger)
 
     super.awakeFromNib()
   }
