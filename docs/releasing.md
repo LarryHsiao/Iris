@@ -1,9 +1,11 @@
 # Releasing Iris (Flutter)
 
-One version tag is to build and publish both platforms. Both jobs exist on
-TeamCity and only do a dry run.
+One version tag builds and publishes both platforms. Any `v*` tag starts both
+jobs and neither release step has `--dry-run`, so **pushing a tag that matches
+`pubspec.yaml` publishes**.
 Each platform has its own job; both add to one GitHub release and one update
-feed, `appcast.xml` on `main`.
+feed, `appcast.xml` on `main`. The feed's address is fixed inside every shipped
+app: move or rename it and installed apps find no more updates.
 
 ```
 git tag vX.Y.Z pushed
@@ -15,63 +17,31 @@ git tag vX.Y.Z pushed
         appcast.xml on main  →  Sparkle (macOS) / WinSparkle (Windows)
 ```
 
-**State on 2026-12-08:** nothing has been released this way. Both jobs have run
-as dry runs (below). The macOS scripts have also run on a developer's Mac (a
-signed, notarized DMG; an update from one build to the next from a local feed; a
-dry run of the release). The app has been run on Windows before; neither
-installer from the jobs has been installed.
+**State on 2026-12-09:** 1.10.0 is released, the first release made this way
+(tag `v1.10.0` on `e0f6175`; TeamCity macOS build 4, Windows build 3). Both
+packages are on the GitHub release and both entries are in the feed.
 
-## Before the first release
+## Not yet checked
 
-- [x] Dry run of the macOS job (build 1, tag `v1.10.0` on `34a6899`, 2026-12-08):
-      analysis and tests passed, the DMG was signed and notarized, and the
-      release step showed the 1.10.0 feed entry. Its one stop for a real release:
-      `main` has no `appcast.xml`. Nothing was published.
-- [x] `README.md` describes 1.10.0, marked as not released.
-- [ ] Install the DMG from that build (it is a TeamCity artifact) and try it.
-- [ ] Merge `flutter` into `main`: the feed's address is `main`, and it is fixed
-      inside every shipped app.
-- [x] macOS: "Iris / deploy (macOS)" is on TeamCity, as described below, with
-      `--dry-run` on its release step.
-- [x] Its seven parameters hold the same values as Orthanc's macOS job.
-- [x] Its `GH_TOKEN` may create releases in this repository (checked 2026-12-08).
-- [x] The agent machine's git can push to `main` (checked 2026-12-08 with
-      `git push --dry-run` from a shell there, not from inside a build; neither
-      that token nor the release's dry run covers it).
-- [x] Unpaused. Any `v*` tag now builds; nothing publishes while `--dry-run` stays.
-- [x] Windows: "Iris / deploy (Windows)" is on TeamCity (created 2026-12-08),
-      with `--dry-run` on its release step. Its `GH_TOKEN` was copied with the
-      macOS job and has not been exercised: a dry run does not use it.
-- [x] Windows: unpaused; its agent was started.
-- [x] Dry run of both jobs with `v1.10.0` moved to `2ce4749` (2026-12-08): both
-      succeeded and nothing was published. A real release would have stopped on
-      `main` having no `appcast.xml` and, on Windows, on the installer being
-      stamped `-dirty` (line endings of Flutter's generated files).
-- [x] Dry run of both jobs on `e0f6175` (2026-12-08; macOS build 3, Windows
-      build 2): the Windows installer is stamped with the clean commit, and the
-      one stop left for a real release is `main` having no `appcast.xml`.
-- [x] Windows: the job's git takes its GitHub password from `gh` (parameters
-      below). Checked 2026-12-09 with `git push --dry-run` from a shell on the
-      agent machine, using a developer's token; the job's `GH_TOKEN` has not
-      pushed from inside a build.
-- [ ] Install the Windows installer from Windows build 2 and try it.
-- [ ] Decide what `v1.10.0` releases: the commit that carries it must be on
-      `main`. Moving the tag builds again, still as a dry run.
-- [ ] Remove `--dry-run` and run the same builds again. That run is the release.
+- [ ] Install the published DMG and try it.
+- [ ] Install the published Windows installer and try it.
+- [ ] Update from 1.10.0 to a later release, on both platforms. The macOS update
+      has only run between local builds, from a local feed.
+- [ ] The points under *Check on the first Windows run*, below.
 
 There is no safe trial tag: the scripts act only on `v<version in pubspec.yaml>`,
-and a run without `--dry-run` uploads the files and changes the feed every
-installed app trusts. Deleting the tag undoes neither.
+and a run uploads the files and changes the feed every installed app trusts.
+Deleting the tag undoes neither. To rehearse, first add `--dry-run` to both
+release steps.
 
 People on the Swift app (1.9.0 and earlier) have no updater: they download
-1.10.0 by hand once. The Swift app's settings are not carried over.
+1.10.0 or later by hand once. The Swift app's settings are not carried over.
 
 ## Making a release
 
 1. Set `version:` in `pubspec.yaml` to `X.Y.Z+n`. `n` must be higher than every
    earlier release (the last Swift build was 15).
-2. Move the `CHANGELOG.md` entries under `## [X.Y.Z]`, with the date. When
-   1.10.0 goes out, remove the "not released yet" wording from `README.md`.
+2. Move the `CHANGELOG.md` entries under `## [X.Y.Z]`, with the date.
 3. Commit, and get it onto `main`.
 4. Tag that commit `vX.Y.Z` and push the tag. Do not use `/publish-macos`: it
    builds the Swift app, and its tag would start these jobs.
@@ -111,8 +81,8 @@ fvm flutter analyze && fvm flutter test && scripts/publish_macos.sh
 scripts/release_macos.sh "%teamcity.build.branch%"
 ```
 
-The release step ends in `--dry-run` for now (see *Before the first release*).
-All parameters are the password type, which TeamCity hides.
+All parameters are the password type, which TeamCity hides. The seven hold the
+same values as Orthanc's macOS job.
 
 | Parameter | Holds |
 |---|---|

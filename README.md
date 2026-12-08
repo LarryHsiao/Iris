@@ -4,7 +4,7 @@
 
 A lightweight, always-on-top HUD for macOS and Windows — live system vitals and synced song lyrics in a single draggable overlay, so you never have to tab away.
 
-> Status: **work in progress.** This page describes **1.10.0**, the Flutter version, which is **not released yet**. The [latest release](https://github.com/LarryHsiao/Iris/releases/latest) is still 1.9.0, the earlier macOS-only Swift app.
+> Status: **work in progress.** This page describes **1.10.0**, the Flutter version and the first to run on both macOS and Windows. Get it from the [latest release](https://github.com/LarryHsiao/Iris/releases/latest).
 
 *The screenshot is from the earlier Swift app; the Flutter bar looks much the same.*
 
@@ -45,11 +45,13 @@ Air quality, focus, meetings, Claude, typing and the spectrum are off at first; 
 
 ## Install
 
-**macOS:** once 1.10.0 is released, download `Iris.dmg` from the [latest release](https://github.com/LarryHsiao/Iris/releases/latest), open it and drag `Iris.app` into `Applications`. Iris has no Dock icon; look for it in the menu bar.
+**macOS:** download `Iris.dmg` from the [latest release](https://github.com/LarryHsiao/Iris/releases/latest), open it and drag `Iris.app` into `Applications`. Iris has no Dock icon; look for it in the menu bar.
 
-**Windows:** no installer has been published yet.
+**Windows:** download `iris-setup-<version>.exe` from the [latest release](https://github.com/LarryHsiao/Iris/releases/latest) and run it. It is signed with a self-signed certificate, so expect Windows to warn of an unknown publisher.
 
 **Coming from 1.9.0 or earlier:** this version takes the old app's place. Download it by hand once, as the old app cannot update itself. Settings are not carried over.
+
+Neither published package, nor the in-app update, has been tried yet.
 
 ## Platform notes
 
@@ -67,7 +69,6 @@ Hiding for a fullscreen app follows a second or two behind.
 - **Wi-Fi name** may need Location access.
 - **On-call** is read from Windows' record of which app uses the microphone; calls in a browser show as "Browser call".
 - **Spectrum** needs no permission.
-- The Windows version of this build has not been tried; its installer and updates have never run.
 
 Settings and the bar position are kept in `~/Library/Application Support/Iris/state.json` (macOS) or `%APPDATA%\Iris\state.json` (Windows).
 

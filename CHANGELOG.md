@@ -4,7 +4,7 @@ All notable changes to Iris are documented here.
 
 ## [Unreleased]
 
-## [1.10.0] — not yet released
+## [1.10.0] — 2026-12-09
 
 ### Changed
 - Iris is now built with Flutter and replaces the Swift app on macOS. It
