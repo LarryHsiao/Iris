@@ -26,6 +26,7 @@
 		1A15C0DE2F00000000000006 /* Fullscreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F00000000000005 /* Fullscreen.swift */; };
 		1A15C0DE2F00000000000008 /* NativeChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F00000000000007 /* NativeChannel.swift */; };
 		1A15C0DE2F0000000000000A /* Wifi.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F00000000000009 /* Wifi.swift */; };
+		1A15C0DE2F0000000000000E /* Notifications.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F0000000000000D /* Notifications.swift */; };
 		1A15C0DE2F0000000000000C /* Audio.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1A15C0DE2F0000000000000B /* Audio.swift */; };
 		331C80D8294CF71000263BE5 /* RunnerTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 331C80D7294CF71000263BE5 /* RunnerTests.swift */; };
 		335BBD1B22A9A15E00E9071D /* GeneratedPluginRegistrant.swift in Sources */ = {isa = PBXBuildFile; fileRef = 335BBD1A22A9A15E00E9071D /* GeneratedPluginRegistrant.swift */; };
@@ -76,6 +77,7 @@
 		1A15C0DE2F00000000000005 /* Fullscreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fullscreen.swift; sourceTree = "<group>"; };
 		1A15C0DE2F00000000000007 /* NativeChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NativeChannel.swift; sourceTree = "<group>"; };
 		1A15C0DE2F00000000000009 /* Wifi.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Wifi.swift; sourceTree = "<group>"; };
+		1A15C0DE2F0000000000000D /* Notifications.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Notifications.swift; sourceTree = "<group>"; };
 		1A15C0DE2F0000000000000B /* Audio.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Audio.swift; sourceTree = "<group>"; };
 		331C80D5294CF71000263BE5 /* RunnerTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RunnerTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		331C80D7294CF71000263BE5 /* RunnerTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunnerTests.swift; sourceTree = "<group>"; };
@@ -196,6 +198,7 @@
 				1A15C0DE2F00000000000001 /* Vitals.swift */,
 				1A15C0DE2F0000000000000B /* Audio.swift */,
 				1A15C0DE2F00000000000009 /* Wifi.swift */,
+				1A15C0DE2F0000000000000D /* Notifications.swift */,
 				1A15C0DE2F00000000000007 /* NativeChannel.swift */,
 				1A15C0DE2F00000000000005 /* Fullscreen.swift */,
 				1A15C0DE2F00000000000003 /* Spotify.swift */,
@@ -469,6 +472,7 @@
 				1A15C0DE2F00000000000002 /* Vitals.swift in Sources */,
 				1A15C0DE2F0000000000000C /* Audio.swift in Sources */,
 				1A15C0DE2F0000000000000A /* Wifi.swift in Sources */,
+				1A15C0DE2F0000000000000E /* Notifications.swift in Sources */,
 				1A15C0DE2F00000000000008 /* NativeChannel.swift in Sources */,
 				1A15C0DE2F00000000000006 /* Fullscreen.swift in Sources */,
 				1A15C0DE2F00000000000004 /* Spotify.swift in Sources */,

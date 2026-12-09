@@ -44,6 +44,12 @@ abstract interface class Host {
   bool isForegroundFullscreen();
   void playAlert();
 
+  /// Lets the system ask the user, where it needs their word before [notify].
+  void allowNotifications();
+
+  /// Shows a system notification; silent where it cannot.
+  void notify(String title, String body);
+
   /// The shell the Claude hook scripts run in on this system.
   HookShell get hookShell;
 

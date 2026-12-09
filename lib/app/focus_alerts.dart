@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:nativeapi/nativeapi.dart' show NotificationManager;
-
 import '../logic/focus_timer.dart';
 import '../model/settings.dart';
 import '../platform/host.dart';
@@ -12,24 +10,34 @@ class FocusAlerts {
 
   final Host host;
   Settings Function() settings;
-  bool _ready = false;
+  bool _asked = false;
 
-  void announce(FocusPhase finished) {
+  /// Asks for notification permission when a phase first runs, and announces
+  /// each phase's end.
+  void watch(FocusTimer timer) {
+    timer.onPhaseEnd = _announce;
+    timer.addListener(() {
+      if (timer.isRunning) _askPermission();
+    });
+  }
+
+  void _askPermission() {
+    if (_asked || !settings().focusNotifications) return;
+    _asked = true;
+    host.allowNotifications();
+  }
+
+  void _announce(FocusPhase finished) {
     final current = settings();
     if (current.focusNotifications) _notify(finished);
     if (current.focusSoundEnabled) unawaited(_ring(current));
   }
 
   void _notify(FocusPhase finished) {
-    final notifications = NotificationManager.instance;
-    _ready = _ready || notifications.initialize();
-    if (!_ready) return;
     final focus = finished == FocusPhase.focus;
-    notifications.show(
+    host.notify(
       focus ? 'Focus done' : 'Break over',
       focus ? 'Time for a break.' : 'Back to work.',
-      'focus-phase',
-      '',
     );
   }
 

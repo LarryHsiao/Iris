@@ -93,7 +93,7 @@ class Controller extends ChangeNotifier {
       onQuit: quit,
       onCheckForUpdates: updateMenuAction(autoUpdater, wanted: updatesWanted),
     );
-    focus.onPhaseEnd = _alerts.announce;
+    _alerts.watch(focus);
     _clock = Timer.periodic(const Duration(seconds: 1), (_) => _tick());
     _applySettings();
     _showOverlay();

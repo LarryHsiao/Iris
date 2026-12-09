@@ -5,6 +5,7 @@ class MainFlutterWindow: NSWindow {
   private let vitals = Vitals()
   private let native = NativeChannel()
   private let wifi = Wifi()
+  private let notifications = Notifications()
   private var chimes: [NSSound] = []
 
   override func awakeFromNib() {
@@ -69,29 +70,40 @@ class MainFlutterWindow: NSWindow {
     collectionBehavior = [.canJoinAllSpaces, .stationary, .fullScreenAuxiliary]
   }
 
-  /// Dart drives this window through its address, rings the alert and brings
-  /// a call's app forward (lib/macos/mac_host.dart), and asks about fullscreen
-  /// apps (lib/macos/mac_fullscreen.dart).
+  /// Dart drives this window through its address, rings the alert, posts
+  /// notifications and brings a call's app forward (lib/macos/mac_host.dart),
+  /// and asks about fullscreen apps (lib/macos/mac_fullscreen.dart).
   private func answerWindowCalls(_ controller: FlutterViewController) {
     let channel = FlutterMethodChannel(
       name: "iris/window",
       binaryMessenger: controller.engine.binaryMessenger)
     channel.setMethodCallHandler { [weak self] call, result in
       guard let window = self else { return result(FlutterMethodNotImplemented) }
-      switch call.method {
-      case "handle":
-        window.handOver()
-        result(Int(bitPattern: Unmanaged.passUnretained(window).toOpaque()))
-      case "fullscreen": result(Fullscreen.frontmostAppCoversScreen())
-      case "wifi": result(window.wifi.name())
-      case "alert":
-        window.playAlert()
-        result(nil)
-      case "activate":
-        Self.activate(call.arguments as? String)
-        result(nil)
-      default: result(FlutterMethodNotImplemented)
-      }
+      window.answer(call, result)
+    }
+  }
+
+  private func answer(_ call: FlutterMethodCall, _ result: FlutterResult) {
+    switch call.method {
+    case "handle":
+      handOver()
+      result(Int(bitPattern: Unmanaged.passUnretained(self).toOpaque()))
+    case "fullscreen": result(Fullscreen.frontmostAppCoversScreen())
+    case "wifi": result(wifi.name())
+    case "alert":
+      playAlert()
+      result(nil)
+    case "allowNotifications":
+      notifications.requestPermission()
+      result(nil)
+    case "notify":
+      result(
+        notifications.post(call.arguments)
+          ? nil : FlutterError(code: "arguments", message: "No title and body", details: nil))
+    case "activate":
+      Self.activate(call.arguments as? String)
+      result(nil)
+    default: result(FlutterMethodNotImplemented)
     }
   }
 }

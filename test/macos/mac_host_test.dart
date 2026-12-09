@@ -116,6 +116,28 @@ void main() {
     expect(asked, expected);
   });
 
+  test('notifications are asked of the runner', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    const expected = [
+      'allowNotifications:null',
+      'notify:{title: Focus done, body: Time for a break.}',
+    ];
+    const channel = MethodChannel('iris/window');
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    final asked = <String>[];
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      asked.add('${call.method}:${call.arguments}');
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    host
+      ..allowNotifications()
+      ..notify('Focus done', 'Time for a break.');
+    await pumpEventQueue();
+    expect(asked, expected);
+  });
+
   test('an alert with no runner listening fails quietly', () async {
     // An uncaught error from the unanswered call would fail this test.
     expect(host.playAlert, returnsNormally);

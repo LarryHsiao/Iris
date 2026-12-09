@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import 'package:nativeapi/nativeapi.dart' show NotificationManager;
+
 import '../logic/claude_hook_installer.dart';
 import '../model/samples.dart';
 import '../platform/host.dart';
@@ -30,6 +32,7 @@ class WindowsHost implements Host {
   late final _gpu = GpuMonitor();
   late final _calls = CallMonitor();
   bool _gpuUsed = false;
+  bool _notificationsReady = false;
 
   @override
   Future<int> windowHandle() async => ownRunnerWindow();
@@ -98,6 +101,18 @@ class WindowsHost implements Host {
 
   @override
   void playAlert() => sound.playAlert();
+
+  /// Windows shows notifications without asking first.
+  @override
+  void allowNotifications() {}
+
+  @override
+  void notify(String title, String body) {
+    final notifications = NotificationManager.instance;
+    _notificationsReady = _notificationsReady || notifications.initialize();
+    if (!_notificationsReady) return;
+    notifications.show(title, body, 'focus-phase', '');
+  }
 
   @override
   HookShell get hookShell => HookShell.powershell;

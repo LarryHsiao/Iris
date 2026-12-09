@@ -21,7 +21,7 @@ Air quality, focus, meetings, Claude, typing and the spectrum are off at first; 
 - **Weather tile** — condition and temperature from Open-Meteo, located by IP (no permission, no key). Expanding it also shows air quality and pollen.
 - **Air-quality tile** — the current European AQI, coloured by band.
 - **Upcoming meetings** — the next event within four hours from an `.ics` calendar link (Settings → Content → Calendar); all-day events are skipped. While a track is shown, a tile counts down in a ring that changes colour as it nears; with nothing playing the event is written out instead. As a meeting becomes imminent, a chip above the bar offers **Join** when the event carries a meeting link. Some rarer repeat rules show only the first occurrence.
-- **Focus / Pomodoro tile** — click to start or pause; right-click resets, middle-click (a mouse's, not a trackpad's) skips the phase. An optional sound marks the end of a phase. Notifications do not work yet, although Settings still offers them.
+- **Focus / Pomodoro tile** — click to start or pause; right-click resets, middle-click (a mouse's, not a trackpad's) skips the phase. A notification marks the end of a phase, with an optional extra sound; on Windows, notifications have not been seen to work.
 - **Audio spectrum** — bars driven by the system's sound output, above, below or behind the bar, fading out in silence.
 - **On-call chip** — lights up while you are in a call in apps such as Teams, Zoom, Slack, Discord or LINE; click it to bring that app forward.
 - **Claude-thinking tile** — shown while any Claude Code session is mid-turn (see below).
@@ -59,6 +59,7 @@ Neither published package, nor the in-app update, has been tried yet.
 
 - **Control of Spotify** — the track, cover and lyrics.
 - **Screen Recording** — the audio spectrum. It starts on the launch after you allow it, and if the system ends the capture (after sleep or a display change) switching it off and on restarts it.
+- **Notifications** — the end of a focus or break phase; asked when you first start one.
 - **Location** — the Wi-Fi name. With Location Services off the name shows as a dash.
 
 Hiding for a fullscreen app follows a second or two behind.

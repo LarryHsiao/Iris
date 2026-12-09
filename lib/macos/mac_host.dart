@@ -105,6 +105,13 @@ class MacHost implements Host {
   @override
   void playAlert() => _tell('alert');
 
+  @override
+  void allowNotifications() => _tell('allowNotifications');
+
+  @override
+  void notify(String title, String body) =>
+      _tell('notify', {'title': title, 'body': body});
+
   /// Asks the runner to act; nothing comes back, and a failure is silent.
   void _tell(String method, [Object? argument]) {
     unawaited(
