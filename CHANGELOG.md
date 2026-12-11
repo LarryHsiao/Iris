@@ -7,6 +7,8 @@ All notable changes to Iris are documented here.
 ### Fixed
 - macOS: the notification at the end of a focus or break phase appears
   again.
+- The weather tile shows an umbrella for drizzle, in place of a dotted
+  pattern that did not read as weather.
 
 ## [1.10.0] — 2026-12-09
 
