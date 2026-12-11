@@ -4,6 +4,8 @@ All notable changes to Iris are documented here.
 
 ## [Unreleased]
 
+## [1.10.1] — 2026-12-11
+
 ### Fixed
 - macOS: the notification at the end of a focus or break phase appears
   again.
