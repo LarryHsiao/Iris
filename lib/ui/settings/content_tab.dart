@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../../model/settings.dart';
 import '../../model/tile.dart';
-import 'claude_hook_panel.dart';
 import 'settings_controls.dart';
 
 /// Applies a change to the draft and redraws.
@@ -10,16 +9,10 @@ typedef DraftEdit = void Function(VoidCallback change);
 
 /// What the bar shows besides the tiles.
 class ContentTab extends StatelessWidget {
-  const ContentTab({
-    super.key,
-    required this.draft,
-    required this.edit,
-    required this.onInstallClaudeHooks,
-  });
+  const ContentTab({super.key, required this.draft, required this.edit});
 
   final Settings draft;
   final DraftEdit edit;
-  final Future<String> Function(String root) onInstallClaudeHooks;
 
   @override
   Widget build(BuildContext context) => ListView(
@@ -36,7 +29,6 @@ class ContentTab extends StatelessWidget {
           ),
         ],
       ),
-      _claude(),
       _weather(),
       _calendar(),
       _typing(),
@@ -67,23 +59,6 @@ class ContentTab extends StatelessWidget {
         label: 'Progress bar',
         value: draft.showProgress,
         onChanged: (v) => edit(() => draft.showProgress = v),
-      ),
-    ],
-  );
-
-  Widget _claude() => SettingsSection(
-    title: 'Claude',
-    children: [
-      _tileSwitch(Tile.claude, 'Show Claude-thinking tile'),
-      if (draft.isVisible(Tile.claude))
-        const Caption(
-          'A sparkle tile lights while any Claude Code session is mid-turn. '
-          'Requires the Iris hooks below.',
-        ),
-      ClaudeHookPanel(
-        root: draft.claudeHooksRoot,
-        onRootChanged: (v) => edit(() => draft.claudeHooksRoot = v),
-        onInstall: onInstallClaudeHooks,
       ),
     ],
   );

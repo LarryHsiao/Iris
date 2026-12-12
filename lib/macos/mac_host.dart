@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 
-import '../logic/claude_hook_installer.dart';
 import '../model/samples.dart';
 import '../platform/host.dart';
 import 'mac_calls.dart';
@@ -118,9 +117,6 @@ class MacHost implements Host {
       _window.invokeMethod<void>(method, argument).catchError((Object _) {}),
     );
   }
-
-  @override
-  HookShell get hookShell => HookShell.bash;
 
   @override
   void dispose() {}

@@ -6,7 +6,6 @@ import 'package:iris/model/monitor_store.dart';
 import 'package:iris/model/settings.dart';
 import 'package:iris/ui/bar_actions.dart';
 import 'package:iris/ui/leading/leading_block.dart';
-import 'package:iris/ui/tiles/claude_tile.dart';
 import 'package:iris/ui/tiles/focus_tile.dart';
 
 import 'bar_harness.dart';
@@ -52,18 +51,6 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-
-  group('claudeElapsed', () {
-    test('reads seconds, minutes, then hours', () {
-      final since = DateTime(2026, 1, 1);
-      const expected = ['0s', '59s', '1m', '59m', '2h'];
-
-      expect([
-        for (final seconds in [-3, 59, 60, 3599, 7300])
-          claudeElapsed(since, since.add(Duration(seconds: seconds))),
-      ], expected);
-    });
-  });
 
   group('FocusTile', () {
     Future<FocusTimer> pumpFocus(WidgetTester tester) async {

@@ -22,7 +22,6 @@ class IrisApp extends StatelessWidget {
     onApply: controller.apply,
     onClose: controller.closeSettings,
     onResetPosition: controller.resetPosition,
-    onInstallClaudeHooks: controller.installClaudeHooks,
   );
 
   Widget _overlay() => MaterialApp(

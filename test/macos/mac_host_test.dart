@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:iris/logic/claude_hook_installer.dart';
 import 'package:iris/macos/mac_host.dart';
 import 'package:iris/model/samples.dart';
 
@@ -142,11 +141,6 @@ void main() {
     // An uncaught error from the unanswered call would fail this test.
     expect(host.playAlert, returnsNormally);
     await pumpEventQueue();
-  });
-
-  test('the Claude hooks are installed as shell scripts', () {
-    const expected = HookShell.bash;
-    expect(host.hookShell, expected);
   });
 
   group('wifi name', () {

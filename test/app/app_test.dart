@@ -117,6 +117,19 @@ void main() {
       expect(loaded.settings.thinMode, isTrue);
       expect(loaded.settings.isVisible(Tile.typing), isTrue);
     });
+
+    test('a tile and a key that no longer exist are passed over', () {
+      const expected = {Tile.cpu};
+      file().file.writeAsStringSync(
+        '{"settings": {"thinMode": true, "claudeHooksRoot": "~/.claude", '
+        '"visibleTiles": ["claude", "cpu"], '
+        '"tileOrder": ["claude", "cpu"]}}',
+      );
+      final loaded = file().load().settings;
+      expect(loaded.visibleTiles, expected);
+      expect(loaded.tileOrder.first, Tile.cpu);
+      expect(loaded.thinMode, isTrue);
+    });
   });
 
   group('MediaFeed', () {

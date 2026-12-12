@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import '../logic/claude_hook_installer.dart';
 import '../macos/mac_host.dart';
 import '../model/samples.dart';
 import '../windows/windows_host.dart';
@@ -49,9 +48,6 @@ abstract interface class Host {
 
   /// Shows a system notification; silent where it cannot.
   void notify(String title, String body);
-
-  /// The shell the Claude hook scripts run in on this system.
-  HookShell get hookShell;
 
   void dispose();
 }

@@ -10,7 +10,6 @@ enum Tile {
   air('Air Quality'),
   focus('Focus'),
   calendar('Calendar'),
-  claude('Claude'),
   typing('Typing');
 
   const Tile(this.label);
@@ -20,7 +19,7 @@ enum Tile {
   /// Whether clicking the tile opens a detail row in place of the lyric line.
   bool get expandable => switch (this) {
     cpu || gpu || mem || network || calendar || disk || weather => true,
-    battery || air || focus || claude || typing => false,
+    battery || air || focus || typing => false,
   };
 }
 

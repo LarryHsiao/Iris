@@ -1,11 +1,9 @@
 import 'dart:async';
 import 'dart:isolate';
 
-import '../logic/claude_monitor.dart';
 import '../model/monitor_store.dart';
 import '../model/samples.dart';
 import '../model/settings.dart';
-import '../model/tile.dart';
 import '../platform/host.dart';
 
 /// The vitals sampled together on the user's interval.
@@ -16,7 +14,6 @@ class SystemFeed {
 
   final MonitorStore store;
   final Host host;
-  final _claude = ClaudeMonitor(ClaudeMonitor.defaultDirectory());
   Timer? _timer;
   bool _watchCalls = false;
   bool _checkingCall = false;
@@ -42,9 +39,6 @@ class SystemFeed {
       store.disks = host.disks(settings.enabledExternalDiskIds);
       store.gpuPercent = host.gpuPercent();
       store.battery = host.battery();
-      store.claude = settings.isVisible(Tile.claude)
-          ? _claude.sample(DateTime.now())
-          : ClaudeState.idle;
     });
     store.recordSystemSample();
     _watchCalls = settings.showCall;

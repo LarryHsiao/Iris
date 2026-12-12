@@ -149,7 +149,7 @@ sign() {
 
 # Inside out, one at a time: --deep would give every nested bundle the app's
 # entitlements. Each keeps its own instead. Files are signed only when they
-# are programs; the bundled hook scripts are plain resources.
+# are programs.
 sign_nested() {
   find "$APP_PATH/Contents/Frameworks" -depth \
       \( -type f -perm +111 -o -name "*.framework" -o -name "*.xpc" -o -name "*.app" \) \

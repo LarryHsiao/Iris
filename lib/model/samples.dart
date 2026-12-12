@@ -97,38 +97,6 @@ class CalendarEventSample {
   bool isOngoing(DateTime now) => !now.isBefore(start) && now.isBefore(end);
 }
 
-enum ClaudeStatus { thinking, tool }
-
-class ClaudeSession {
-  const ClaudeSession({
-    required this.id,
-    required this.project,
-    required this.status,
-    required this.since,
-    this.tool,
-  });
-
-  final String id;
-  final String project;
-  final ClaudeStatus status;
-  final String? tool;
-  final DateTime since;
-}
-
-class ClaudeState {
-  const ClaudeState(this.sessions);
-
-  static const idle = ClaudeState([]);
-
-  final List<ClaudeSession> sessions;
-
-  bool get isActive => sessions.isNotEmpty;
-
-  ClaudeSession? get oldest => sessions.isEmpty
-      ? null
-      : sessions.reduce((a, b) => a.since.isBefore(b.since) ? a : b);
-}
-
 class CallState {
   const CallState({required this.inCall, this.appName, this.processName});
 

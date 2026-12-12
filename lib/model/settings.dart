@@ -35,7 +35,6 @@ class Settings {
   String calendarIcsUrl = '';
   double calendarImminentMinutes = 5;
   bool thinMode = false;
-  String claudeHooksRoot = '~/.claude';
 
   static const minWidth = 320.0;
   static const maxWidth = 1200.0;
@@ -76,7 +75,6 @@ class Settings {
     'calendarIcsUrl': calendarIcsUrl,
     'calendarImminentMinutes': calendarImminentMinutes,
     'thinMode': thinMode,
-    'claudeHooksRoot': claudeHooksRoot,
   };
 
   /// A missing or wrongly typed entry keeps its default, so a hand-edited or
@@ -150,7 +148,6 @@ class Settings {
       s.calendarImminentMinutes,
     ).clamp(1, 30);
     s.thinMode = read('thinMode', s.thinMode);
-    s.claudeHooksRoot = read('claudeHooksRoot', s.claudeHooksRoot);
     return s;
   }
 

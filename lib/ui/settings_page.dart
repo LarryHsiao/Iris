@@ -22,7 +22,6 @@ class SettingsPage extends StatefulWidget {
     required this.onApply,
     required this.onClose,
     required this.onResetPosition,
-    required this.onInstallClaudeHooks,
   });
 
   /// The window size the page is laid out for.
@@ -35,7 +34,6 @@ class SettingsPage extends StatefulWidget {
   final ValueChanged<Settings> onApply;
   final VoidCallback onClose;
   final VoidCallback onResetPosition;
-  final Future<String> Function(String root) onInstallClaudeHooks;
 
   @override
   State<SettingsPage> createState() => _SettingsPageState();
@@ -101,11 +99,7 @@ class _SettingsPageState extends State<SettingsPage> {
   );
 
   List<Widget> _tabs() => [
-    ContentTab(
-      draft: _draft,
-      edit: _edit,
-      onInstallClaudeHooks: widget.onInstallClaudeHooks,
-    ),
+    ContentTab(draft: _draft, edit: _edit),
     TilesTab(
       draft: _draft,
       edit: _edit,

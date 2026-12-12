@@ -9,7 +9,6 @@ import 'palette.dart';
 import 'tiles/air_tile.dart';
 import 'tiles/battery_tile.dart';
 import 'tiles/calendar_tile.dart';
-import 'tiles/claude_tile.dart';
 import 'tiles/disk_tile.dart';
 import 'tiles/focus_tile.dart';
 import 'tiles/network_tile.dart';
@@ -81,10 +80,6 @@ class TileStrip extends StatelessWidget {
     Tile.air => AirTile(sample: store.airQuality, showLabel: _labels),
     Tile.focus => FocusTile(timer: focus, showLabel: _labels),
     Tile.calendar => _calendar(),
-    Tile.claude =>
-      store.claude.isActive
-          ? ClaudeTile(state: store.claude, showLabel: _labels)
-          : null,
     Tile.typing => TypingTile(
       wpm: store.typingWpm,
       best: store.typingBest,

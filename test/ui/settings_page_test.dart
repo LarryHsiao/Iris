@@ -9,7 +9,6 @@ class _Host {
   final applied = <Settings>[];
   var closed = 0;
   var resets = 0;
-  var installs = 0;
 
   Widget page(Settings initial, {List<DiskVolume> disks = const []}) =>
       SettingsPage(
@@ -18,10 +17,6 @@ class _Host {
         onApply: applied.add,
         onClose: () => closed++,
         onResetPosition: () => resets++,
-        onInstallClaudeHooks: (root) async {
-          installs++;
-          return 'Installed';
-        },
       );
 }
 
@@ -232,25 +227,6 @@ void main() {
     expect(find.text('Launch when Windows starts'), findsNothing);
     await tester.pumpWidget(const SizedBox.shrink());
   }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
-
-  testWidgets('installs the Claude hooks and shows the answer', (tester) async {
-    final host = _Host();
-    await _pump(tester, host.page(Settings()));
-
-    await tester.scrollUntilVisible(
-      find.text('Install hooks'),
-      200,
-      scrollable: _list,
-    );
-    await tester.ensureVisible(find.text('Install hooks'));
-    await tester.pump();
-    await tester.tap(find.text('Install hooks'));
-    await tester.pump();
-
-    expect(host.installs, 1);
-    expect(find.text('Installed'), findsOneWidget);
-    await tester.pumpWidget(const SizedBox.shrink());
-  });
 
   testWidgets('the calendar section takes an ICS address', (tester) async {
     final host = _Host();

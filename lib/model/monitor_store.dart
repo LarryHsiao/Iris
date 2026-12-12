@@ -26,7 +26,6 @@ class MonitorStore extends ChangeNotifier {
   WeatherSample? weather;
   AirQualitySample? airQuality;
   CallState call = CallState.idle;
-  ClaudeState claude = ClaudeState.idle;
   double? typingWpm;
   double typingBest = 0;
 
@@ -125,15 +124,6 @@ class MonitorStore extends ChangeNotifier {
       appName: 'Teams',
       processName: 'ms-teams.exe',
     )
-    ..claude = ClaudeState([
-      ClaudeSession(
-        id: 'demo',
-        project: 'Iris',
-        status: ClaudeStatus.tool,
-        tool: 'Bash',
-        since: now.subtract(const Duration(seconds: 7)),
-      ),
-    ])
     ..typingWpm = 72
     ..typingBest = 128
     ..now = now;

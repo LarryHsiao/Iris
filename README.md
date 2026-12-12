@@ -12,7 +12,7 @@ A lightweight, always-on-top HUD for macOS and Windows — live system vitals an
 
 ## Features
 
-Air quality, focus, meetings, Claude, typing and the spectrum are off at first; switch them on in Settings (Tiles and Content) and press **Apply**.
+Air quality, focus, meetings, typing and the spectrum are off at first; switch them on in Settings (Tiles and Content) and press **Apply**.
 
 - **Synced lyrics** — follows Spotify's current track and shows time-synced lyrics from [lrclib.net](https://lrclib.net). Some songs have none and show the title only.
 - **Album artwork and progress** — the track's cover beside the lyric line (click it to play or pause) and a thin progress bar along the bottom.
@@ -24,7 +24,6 @@ Air quality, focus, meetings, Claude, typing and the spectrum are off at first; 
 - **Focus / Pomodoro tile** — click to start or pause; right-click resets, middle-click (a mouse's, not a trackpad's) skips the phase. A notification marks the end of a phase, with an optional extra sound; on Windows, notifications have not been seen to work.
 - **Audio spectrum** — bars driven by the system's sound output, above, below or behind the bar, fading out in silence.
 - **On-call chip** — lights up while you are in a call in apps such as Teams, Zoom, Slack, Discord or LINE; click it to bring that app forward.
-- **Claude-thinking tile** — shown while any Claude Code session is mid-turn (see below).
 - **Typing-speed tile** — words per minute, and your personal best. Iris counts key presses and never records which keys.
 - **Wi-Fi name and public IP** — an opt-in line in the expanded network panel; the IP comes from `api.ipify.org`.
 - **Expandable tiles** — while a track is shown, click CPU, GPU, memory or network for a recent-history graph, or disk, weather or meetings for detail; it folds away after a few seconds. With nothing playing, the left side shows the next event, the weather or the clock, and tiles do not expand.
@@ -85,27 +84,6 @@ fvm flutter build macos           # or windows
 ```
 
 Building the signed DMG and installer, and publishing them, are described in [Releasing](docs/releasing.md).
-
-## Claude indicator (optional)
-
-Iris can show a tile while any Claude Code session is mid-turn. Two hook scripts write a marker file to `~/.claude/iris-status/` (there, whatever the config root) at each turn boundary, and Iris shows the tile while a marker is present. A marker older than three minutes is removed, so a missed `Stop` hook does not leave the tile on.
-
-**Install from Iris:** Settings → Content → Claude, check the **Claude config root** (`~/.claude` by default), then **Install hooks**. The scripts go into `<root>/hooks/` and are registered in `<root>/settings.json`; existing hooks are kept and a backup of `settings.json` is written first. Then switch on **Show Claude-thinking tile** and press **Apply**. On macOS the scripts use `/usr/bin/python3`, which comes with Apple's Command Line Tools.
-
-**By hand, on macOS:** copy `assets/claude-hooks/iris-claude-on.sh` and `iris-claude-off.sh` to `~/.claude/hooks/`, make them executable, and add this to `~/.claude/settings.json`:
-
-```json
-{
-  "hooks": {
-    "UserPromptSubmit": [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/iris-claude-on.sh" }] }],
-    "PreToolUse":       [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/iris-claude-on.sh" }] }],
-    "PostToolUse":      [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/iris-claude-on.sh" }] }],
-    "Stop":             [{ "hooks": [{ "type": "command", "command": "~/.claude/hooks/iris-claude-off.sh" }] }]
-  }
-}
-```
-
-On Windows the scripts are the `.ps1` files beside them; installing from Iris is the simpler way there.
 
 ## The earlier Swift app
 

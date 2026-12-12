@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:nativeapi/nativeapi.dart' show NotificationManager;
 
-import '../logic/claude_hook_installer.dart';
 import '../model/samples.dart';
 import '../platform/host.dart';
 import 'battery.dart';
@@ -113,9 +112,6 @@ class WindowsHost implements Host {
     if (!_notificationsReady) return;
     notifications.show(title, body, 'focus-phase', '');
   }
-
-  @override
-  HookShell get hookShell => HookShell.powershell;
 
   @override
   void dispose() {

@@ -79,12 +79,6 @@ abstract final class Palette {
     green: 0.68,
     blue: 0.85,
   );
-  static const claudeSand = Color.from(
-    alpha: 1,
-    red: 0.95,
-    green: 0.78,
-    blue: 0.55,
-  );
   static const typingPace = Color.from(
     alpha: 1,
     red: 0.38,

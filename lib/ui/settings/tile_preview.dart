@@ -8,7 +8,6 @@ import '../palette.dart';
 import '../tiles/air_tile.dart';
 import '../tiles/battery_tile.dart';
 import '../tiles/calendar_tile.dart';
-import '../tiles/claude_tile.dart';
 import '../tiles/disk_dots_gauge.dart';
 import '../tiles/focus_tile.dart';
 import '../tiles/network_tile.dart';
@@ -66,7 +65,6 @@ class TilePreview extends StatelessWidget {
     Tile.air => AirTile(sample: store.airQuality),
     Tile.focus => FocusTile(timer: focus),
     Tile.calendar => _calendar(),
-    Tile.claude => ClaudeTile(state: store.claude),
     Tile.typing => TypingTile(wpm: store.typingWpm, best: store.typingBest),
   };
 

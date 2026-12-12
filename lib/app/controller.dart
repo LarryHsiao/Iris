@@ -2,12 +2,10 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:auto_updater/auto_updater.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:nativeapi/nativeapi.dart' show LaunchAtLogin, UrlOpener;
 
-import '../logic/claude_hook_installer.dart';
 import '../logic/focus_timer.dart';
 import '../logic/lyrics.dart';
 import '../model/monitor_store.dart';
@@ -146,23 +144,6 @@ class Controller extends ChangeNotifier {
   void resetPosition() {
     state.position = null;
     _file.save(state);
-  }
-
-  Future<String> installClaudeHooks(String root) async {
-    final shell = _host.hookShell;
-    const folder = 'assets/claude-hooks';
-    final installer = ClaudeHookInstaller(
-      shell: shell,
-      claudeRoot: ClaudeHookInstaller.resolveRoot(root),
-      onScript: await rootBundle.loadString('$folder/${shell.onScriptName}'),
-      offScript: await rootBundle.loadString('$folder/${shell.offScriptName}'),
-    );
-    try {
-      await installer.install();
-      return 'Hooks installed.';
-    } on ClaudeHookException catch (error) {
-      return error.message;
-    }
   }
 
   Future<void> quit() async {
