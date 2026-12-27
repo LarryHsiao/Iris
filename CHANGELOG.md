@@ -4,6 +4,8 @@ All notable changes to Iris are documented here.
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-12-28
+
 ### Removed
 - The Claude-thinking tile and its hook installer. Hooks installed earlier
   stay in the Claude config until removed by hand: delete the
